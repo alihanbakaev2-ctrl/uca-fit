@@ -1,0 +1,11 @@
+{% load i18n %}
+<button
+  type="button"
+  class="btn {% if template.is_public %}btn-primary{% else %}btn-secondary{% endif %}"
+  hx-post="{% url 'workouts:share' template.pk %}"
+  hx-target="this"
+  hx-swap="outerHTML"
+  aria-pressed="{% if template.is_public %}true{% else %}false{% endif %}"
+>
+  {% if template.is_public %}{% trans "Shared" %}{% else %}{% trans "Share" %}{% endif %}
+</button>

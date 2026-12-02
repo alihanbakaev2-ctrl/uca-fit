@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Finish workout" %} · UCA Fit{% endblock %}
+{% block main %}
+  <form method="post" class="space-y-4" action="{% url 'workouts:finish' %}">
+    {% csrf_token %}
+    <header class="space-y-1">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Finish" %}</p>
+      <h1 class="text-2xl font-semibold tracking-tight">{{ session.name }}</h1>
+    </header>
+    {% include "workouts/partials/summary_stats.html" %}
+    <label class="block space-y-2">
+      <span class="text-sm font-semibold">{% trans "Notes" %}</span>
+      <textarea class="input min-h-28" name="notes" rows="4">{{ session.notes }}</textarea>
+    </label>
+    <label class="flex min-h-12 items-center gap-3 rounded-2xl border border-slate-200 px-3 dark:border-white/10">
+      <input type="checkbox" name="save_template" value="1" class="h-5 w-5 accent-primary-500">
+      <span class="text-sm font-semibold">{% trans "Save as template" %}</span>
+    </label>
+    <button class="btn btn-primary w-full" type="submit">{% trans "Save workout" %}</button>
+    <a class="btn btn-secondary w-full" href="{% url 'workouts:active' %}">{% trans "Back to workout" %}</a>
+  </form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% load i18n %}
+<div id="exercise-results" class="relative space-y-3">
+  <div id="results-skeleton" class="htmx-indicator absolute inset-0 z-10 overflow-auto rounded-3xl bg-slate-100 p-1 dark:bg-ink" aria-hidden="true">
+    {% include "components/skeleton.html" %}
+  </div>
+  {% if exercises %}
+    {% if has_filters %}
+      <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{{ request.path }}?tab={{ library_tab }}">{% trans "Clear filters" %}</a>
+    {% endif %}
+    <div id="exercise-grid" class="exercise-cards">
+      {% for exercise in exercises %}
+        {% include "exercises/partials/exercise_card.html" with exercise=exercise %}
+      {% endfor %}
+    </div>
+    <div id="exercise-more">
+      {% if next_url %}
+        <button type="button" class="btn btn-secondary w-full" hx-get="{{ next_url }}" hx-target="#exercise-more" hx-swap="outerHTML" hx-push-url="false">{% trans "Load more" %}</button>
+      {% endif %}
+    </div>
+  {% else %}
+    {% if has_filters %}
+      {% trans "Clear filters" as clear_label %}
+      {% include "components/empty_state.html" with title=empty_title body=empty_body icon="dumbbell" action_url=request.path|add:"?tab="|add:library_tab action_label=clear_label %}
+    {% else %}
+      {% include "components/empty_state.html" with title=empty_title body=empty_body icon="dumbbell" %}
+    {% endif %}
+  {% endif %}
+</div>

@@ -1,0 +1,21 @@
+{% load i18n %}
+{% if programs %}
+  <div class="space-y-3">
+    {% for program in programs %}
+      <a class="card block space-y-1" href="{% url 'workouts:program' program.pk %}">
+        <h2 class="text-lg font-semibold tracking-tight">{{ program.name }}</h2>
+        <p class="text-muted">
+          {% blocktrans with weeks=program.weeks days=program.days_per_week %}{{ weeks }} weeks · {{ days }} days a week{% endblocktrans %}
+          · {{ program.get_level_display }} · {{ program.get_goal_display }}
+        </p>
+        {% if program.description %}
+          <p class="text-muted line-clamp-3">{{ program.description }}</p>
+        {% endif %}
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  {% trans "No programs yet" as empty_title %}
+  {% trans "Official programs will show up here." as empty_body %}
+  {% include "components/empty_state.html" with title=empty_title body=empty_body icon="play" %}
+{% endif %}

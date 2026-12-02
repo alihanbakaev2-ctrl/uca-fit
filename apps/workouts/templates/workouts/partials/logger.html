@@ -1,0 +1,186 @@
+{% load i18n %}
+{{ plan|json_script:"workout-plan" }}
+<div class="space-y-4" x-data>
+  <div class="sticky top-0 z-30 border-b border-slate-200/80 bg-slate-100/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur dark:border-white/10 dark:bg-ink/95">
+    <div class="flex items-center gap-2">
+      <p class="min-w-16 text-lg font-semibold tabular-nums" x-text="$store.workout.clock">0:00</p>
+      <label class="min-w-0 flex-1">
+        <span class="sr-only">{% trans "Session name" %}</span>
+        <input
+          class="w-full bg-transparent text-center text-base font-semibold outline-none"
+          maxlength="160"
+          x-model="$store.workout.session.name"
+          @change="$store.workout.saveName()"
+        >
+      </label>
+      <button type="button" class="btn btn-primary shrink-0 px-3" @click="$store.workout.finish()">{% trans "Finish" %}</button>
+    </div>
+  </div>
+
+  <div class="space-y-4 px-4" x-show="$store.workout.localSummary" x-cloak>
+    <section class="card space-y-3" role="status">
+      <h2 class="text-lg font-semibold">{% trans "Workout saved on this phone" %}</h2>
+      <p class="text-muted" x-text="$store.workout.labels.offline"></p>
+      <dl class="grid grid-cols-2 gap-3 text-sm">
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Volume" %}</dt>
+          <dd class="text-lg font-semibold tabular-nums" x-text="$store.workout.volumeLabel"></dd>
+        </div>
+        <div>
+          <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Sets" %}</dt>
+          <dd class="text-lg font-semibold tabular-nums" x-text="$store.workout.doneSets"></dd>
+        </div>
+      </dl>
+      <p class="text-sm" x-show="$store.workout.muscleLabel" x-text="$store.workout.muscleLabel"></p>
+      <label class="block space-y-2">
+        <span class="text-sm font-semibold">{% trans "Notes" %}</span>
+        <textarea class="input min-h-24" rows="3" x-model="$store.workout.pendingNotes" @change="$store.workout.rememberFinish()"></textarea>
+      </label>
+      <label class="flex min-h-12 items-center gap-3">
+        <input type="checkbox" class="h-5 w-5 accent-primary-500" x-model="$store.workout.pendingTemplate" @change="$store.workout.rememberFinish()">
+        <span class="text-sm font-semibold">{% trans "Save as template" %}</span>
+      </label>
+    </section>
+  </div>
+
+  <div id="exercise-list" class="space-y-3 px-4">
+    <template x-for="exercise in $store.workout.exercises" :key="exercise.id">
+      <section class="card space-y-3" :data-exercise-id="exercise.id" x-data="{ open: true }">
+        <div class="flex items-start gap-2">
+          <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-slate-500" data-drag-handle aria-label="{% trans 'Reorder' %}">
+            {% include "components/icon.html" with name="grip" icon_class="h-5 w-5" %}
+          </button>
+          <button type="button" class="min-w-0 flex-1 text-left" @click="open = !open" :aria-expanded="open">
+            <span class="block text-lg font-semibold" x-text="exercise.name"></span>
+            <span class="text-sm text-slate-500" x-text="exercise.muscle"></span>
+          </button>
+          <button type="button" class="grid h-11 w-11 place-items-center rounded-2xl text-slate-500" @click="$store.workout.move(exercise, -1)" aria-label="{% trans 'Move up' %}">↑</button>
+          <button type="button" class="grid h-11 w-11 place-items-center rounded-2xl text-slate-500" @click="$store.workout.move(exercise, 1)" aria-label="{% trans 'Move down' %}">↓</button>
+        </div>
+        <div class="space-y-3" x-show="open">
+          <template x-for="set in exercise.sets" :key="(set.id || 'new') + '-' + set.set_number">
+            <div class="rounded-2xl border border-slate-200 p-2 dark:border-white/10" :class="set.done ? 'border-primary-500/40 bg-primary-500/5' : ''">
+              <div class="flex items-center justify-between gap-2 px-1">
+                <p class="text-sm font-semibold">
+                  <span x-text="set.warmup ? 'W' : set.set_number"></span>
+                  <span class="ml-2 font-medium text-slate-500">{% trans "Previous" %} <span x-text="set.previous ? set.previous.weight + ' × ' + set.previous.reps : '—'"></span></span>
+                </p>
+                <button
+                  type="button"
+                  class="min-h-11 rounded-2xl px-3 text-sm font-semibold"
+                  :class="set.warmup ? 'bg-accent-500/15 text-accent-600 dark:text-accent-300' : 'text-slate-500'"
+                  :aria-pressed="set.warmup ? 'true' : 'false'"
+                  @click="$store.workout.markWarmup(exercise, set)"
+                >{% trans "Warm-up" %}</button>
+              </div>
+              <div class="mt-2 space-y-2">
+                <template x-if="exercise.loading && exercise.loading.mode === 'cardio'">
+                  <div class="grid grid-cols-3 gap-1.5">
+                    <input class="input text-center" inputmode="decimal" placeholder="{% trans 'min' %}" x-model="set.duration" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'Minutes' %}">
+                    <input class="input text-center" inputmode="decimal" placeholder="{% trans 'km' %}" x-model="set.distance" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'Distance' %}">
+                    <input class="input text-center" inputmode="decimal" placeholder="{% trans 'level' %}" x-model="set.incline" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'Incline or level' %}">
+                  </div>
+                </template>
+                <template x-if="exercise.loading && exercise.loading.options">
+                  <label class="block">
+                    <span class="sr-only">{% trans "Weight" %}</span>
+                    <select class="input" x-model="set.weight" @change="$store.workout.rememberKind(exercise, set)">
+                      <template x-for="option in exercise.loading.options" :key="option.kind + '-' + option.value">
+                        <option :value="option.value" x-text="option.label"></option>
+                      </template>
+                    </select>
+                  </label>
+                </template>
+                <template x-if="exercise.loading && exercise.loading.mode === 'barbell'">
+                  <div class="space-y-2">
+                    <label class="block">
+                      <span class="sr-only">{% trans "Bar" %}</span>
+                      <select class="input" x-model="set.bar" @change="$store.workout.onEdit(exercise, set)">
+                        <template x-for="bar in exercise.loading.bars" :key="bar.weight">
+                          <option :value="bar.weight" x-text="bar.label"></option>
+                        </template>
+                      </select>
+                    </label>
+                    <p class="text-sm text-slate-500" x-show="set.plate_label" x-text="set.plate_label"></p>
+                  </div>
+                </template>
+                <template x-if="exercise.loading && exercise.loading.mode === 'leg_press'">
+                  <div class="space-y-2">
+                    <p class="text-sm text-slate-500" x-text="exercise.loading.sled_kg ? '{% trans "Sled" %} ' + exercise.loading.sled_kg + ' kg' : '{% trans "Sled weight not included." %}'"></p>
+                    <label class="block">
+                      <span class="sr-only">{% trans "Plates per side" %}</span>
+                      <input class="input" inputmode="decimal" placeholder="{% trans 'per side' %}" x-model="set.per_side" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'Plates per side' %}">
+                    </label>
+                    <p class="text-sm text-slate-500" x-show="set.plate_label" x-text="set.plate_label"></p>
+                  </div>
+                </template>
+                <p class="text-sm font-semibold text-accent-600 dark:text-accent-300" x-show="set.notice" x-text="set.notice"></p>
+              </div>
+              <div class="mt-2 grid items-center gap-1.5" :class="exercise.loading && exercise.loading.mode === 'cardio' ? 'grid-cols-[1fr_3.25rem]' : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4.25rem_3.25rem]'">
+                <div class="flex overflow-hidden rounded-2xl border border-slate-300 dark:border-white/15" x-show="!exercise.loading || (exercise.loading.mode !== 'cardio' && !exercise.loading.options)">
+                  <button type="button" class="min-h-14 min-w-11 text-xl" @click="$store.workout.stepWeight(exercise, set, -1)" aria-label="{% trans 'Decrease weight' %}">−</button>
+                  <input class="min-h-14 w-full bg-transparent text-center text-lg font-semibold outline-none" inputmode="decimal" x-model="set.weight" @change="$store.workout.onEdit(exercise, set)" :aria-label="exercise.loading && exercise.loading.mode === 'dumbbell' ? '{% trans 'Per dumbbell' %}' : '{% trans 'kg' %}'">
+                  <button type="button" class="min-h-14 min-w-11 text-xl" @click="$store.workout.stepWeight(exercise, set, 1)" aria-label="{% trans 'Increase weight' %}">+</button>
+                </div>
+                <div class="flex overflow-hidden rounded-2xl border border-slate-300 dark:border-white/15" x-show="!exercise.loading || exercise.loading.mode !== 'cardio'">
+                  <button type="button" class="min-h-14 min-w-10 text-xl" @click="$store.workout.stepReps(exercise, set, -1)" aria-label="{% trans 'Decrease reps' %}">−</button>
+                  <input class="min-h-14 w-full bg-transparent text-center text-lg font-semibold outline-none" inputmode="numeric" x-model="set.reps" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'Reps' %}">
+                  <button type="button" class="min-h-14 min-w-10 text-xl" @click="$store.workout.stepReps(exercise, set, 1)" aria-label="{% trans 'Increase reps' %}">+</button>
+                </div>
+                <input class="min-h-14 rounded-2xl border border-slate-300 bg-transparent text-center text-base outline-none dark:border-white/15" inputmode="decimal" placeholder="{% trans 'RPE' %}" x-model="set.rpe" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'RPE' %}">
+                <button
+                  type="button"
+                  class="grid min-h-14 min-w-12 place-items-center rounded-2xl text-lg font-bold"
+                  :class="set.done ? 'bg-primary-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-100'"
+                  :aria-pressed="set.done ? 'true' : 'false'"
+                  aria-label="{% trans 'Complete set' %}"
+                  @click="$store.workout.toggle(exercise, set)"
+                >✓</button>
+              </div>
+              <div class="mt-2 flex justify-end">
+                <button type="button" class="min-h-11 px-2 text-sm font-semibold text-slate-500" @click="$store.workout.removeSet(exercise, set)">{% trans "Remove set" %}</button>
+              </div>
+            </div>
+          </template>
+          <button type="button" class="btn btn-secondary w-full" @click="$store.workout.addSet(exercise)">{% trans "Add set" %}</button>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-secondary flex-1" @click="$store.workout.openReplace(exercise)">{% trans "Replace" %}</button>
+            <button type="button" class="btn btn-secondary flex-1" @click="$store.workout.removeExercise(exercise)">{% trans "Remove exercise" %}</button>
+          </div>
+        </div>
+      </section>
+    </template>
+  </div>
+
+  <div class="space-y-3 px-4">
+    <button type="button" class="btn btn-primary w-full" @click="$store.workout.openAdd()">{% trans "Add exercise" %}</button>
+    <form method="post" action="{% url 'workouts:discard' %}" @submit="$store.workout.clearLocal($event)">
+      {% csrf_token %}
+      <button class="btn btn-secondary w-full" type="submit">{% trans "Discard workout" %}</button>
+    </form>
+  </div>
+</div>
+
+<button
+  type="button"
+  class="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full bg-primary-500 px-5 py-3 text-lg font-semibold tabular-nums text-white shadow-lg"
+  x-show="$store.workout.restLeft > 0 && !$store.sheet.is('rest-timer')"
+  x-cloak
+  @click="$store.sheet.open('rest-timer')"
+  x-text="$store.workout.restLabel"
+></button>
+
+<div
+  class="pointer-events-none fixed left-1/2 top-24 z-50 flex w-[min(100%,24rem)] -translate-x-1/2 items-center gap-3 rounded-3xl bg-ink px-4 py-3 text-white shadow-2xl"
+  role="status"
+  x-show="$store.workout.toast"
+  x-cloak
+>
+  {% include "components/icon.html" with name="trophy" icon_class="h-6 w-6 text-accent-400" %}
+  <p class="text-sm font-semibold" x-text="$store.workout.toast"></p>
+</div>
+
+{% trans "Rest" as rest_title %}
+{% trans "Exercises" as picker_title %}
+{% include "components/bottom_sheet.html" with sheet_id="rest-timer" sheet_title=rest_title sheet_template="workouts/partials/rest_timer.html" %}
+{% include "components/bottom_sheet.html" with sheet_id="exercise-picker" sheet_title=picker_title sheet_template="workouts/partials/session_picker.html" %}

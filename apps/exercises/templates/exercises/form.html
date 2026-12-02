@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Create custom exercise" %} · UCA Fit{% endblock %}
+{% block main %}
+  <form class="space-y-4" method="post" enctype="multipart/form-data" action="{% url 'exercises:create' %}">
+    {% csrf_token %}
+    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Create custom exercise" %}</h1>
+    {% for field in form %}
+      {% if field.name != "secondary_muscles" and field.name != "gear" %}
+        <div>
+          <label class="mb-1.5 block text-sm font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<p class="text-muted mt-1">{{ field.help_text }}</p>{% endif %}
+          {% for error in field.errors %}
+            <p class="mt-1 text-sm text-red-600 dark:text-red-300">{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endfor %}
+    <fieldset class="space-y-2">
+      <legend class="text-sm font-semibold">{{ form.gear.label }}</legend>
+      <div class="grid gap-2">
+        {% for checkbox in form.gear %}
+          <label class="choice-card">
+            {{ checkbox.tag }}
+            <span>{{ checkbox.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+      {% if form.gear.help_text %}<p class="text-muted">{{ form.gear.help_text }}</p>{% endif %}
+    </fieldset>
+    <fieldset class="space-y-2">
+      <legend class="text-sm font-semibold">{{ form.secondary_muscles.label }}</legend>
+      <div class="grid gap-2">
+        {% for checkbox in form.secondary_muscles %}
+          <label class="choice-card">
+            {{ checkbox.tag }}
+            <span>{{ checkbox.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="btn btn-primary w-full" type="submit">{% trans "Save exercise" %}</button>
+  </form>
+{% endblock %}

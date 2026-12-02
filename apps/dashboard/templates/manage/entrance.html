@@ -1,0 +1,17 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Entrance QR" %}{% endblock %}
+{% block manage_main %}
+  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Entrance QR" %}</h1>
+  {% if checkin_url %}
+    <p class="text-muted">{% trans "One static code for the door. Print the poster and post it at the entrance." %}</p>
+    <img class="w-full rounded-3xl bg-white" src="{% url 'manage:poster_png' %}" alt="{% trans 'Entrance check-in poster' %}">
+    <div class="flex gap-2">
+      <a class="btn btn-primary flex-1" href="{% url 'manage:poster_png' %}" download>{% trans "PNG" %}</a>
+      <a class="btn btn-secondary flex-1" href="{% url 'manage:poster_pdf' %}" download>{% trans "PDF" %}</a>
+    </div>
+    <p class="break-all text-sm">{{ checkin_url }}</p>
+  {% else %}
+    <p class="text-muted">{% trans "Set GYM_CHECKIN_TOKEN before printing the entrance poster." %}</p>
+  {% endif %}
+{% endblock %}

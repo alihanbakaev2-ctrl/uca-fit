@@ -1,0 +1,153 @@
+{% load i18n %}
+<div id="progress-page" class="space-y-4">
+  <header class="flex items-end justify-between gap-3">
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Progress" %}</h1>
+    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'achievements:index' %}">{% trans "Achievements" %}</a>
+  </header>
+  <div class="segment-bar" role="tablist" aria-label="{% trans 'Date range' %}">
+    {% for key, label in ranges %}
+      <a
+        class="segment"
+        role="tab"
+        {% if range_key == key %}aria-selected="true"{% endif %}
+        href="{% url 'tracking:progress' %}?range={{ key }}"
+        hx-get="{% url 'tracking:progress' %}?range={{ key }}"
+        hx-target="#progress-page"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+      >{{ label }}</a>
+    {% endfor %}
+  </div>
+
+  <section class="grid grid-cols-2 gap-3">
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "This week" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ overview.week }}</p>
+    </article>
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "This month" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ overview.month }}</p>
+    </article>
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Total volume" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ overview.volume }}</p>
+    </article>
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Streak" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ overview.current_streak }}</p>
+      <p class="text-xs text-slate-500">{% blocktrans with days=overview.longest_streak %}Longest {{ days }}{% endblocktrans %}</p>
+    </article>
+  </section>
+
+  <section class="card space-y-3">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Training progress" %}</h2>
+    <div>
+      <h3 class="text-sm font-semibold">{% trans "Weekly workouts" %}</h3>
+      <div class="relative mt-2 h-44">
+        <canvas data-chart-url="{% url 'tracking:chart_frequency' %}?range={{ range_key }}"></canvas>
+      </div>
+    </div>
+    <div>
+      <h3 class="text-sm font-semibold">{% trans "Weekly volume" %}</h3>
+      <div class="relative mt-2 h-44">
+        <canvas data-chart-url="{% url 'tracking:chart_volume' %}?range={{ range_key }}"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="card space-y-3">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Muscles · 30 days" %}</h2>
+    <div class="relative h-52">
+      <canvas data-chart-url="{% url 'tracking:chart_muscles' %}"></canvas>
+    </div>
+  </section>
+
+  {% include "tracking/partials/exercise_chart.html" %}
+
+  <section class="card space-y-3">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Personal records" %}</h2>
+    <label class="block">
+      <span class="sr-only">{% trans "Search records" %}</span>
+      <input
+        class="input"
+        type="search"
+        name="q"
+        placeholder="{% trans 'Search records' %}"
+        hx-get="{% url 'tracking:records' %}"
+        hx-trigger="keyup changed delay:300ms"
+        hx-target="#pr-list"
+        hx-include="this"
+        autocomplete="off"
+      >
+    </label>
+    <div id="pr-list">
+      {% include "tracking/partials/records.html" %}
+    </div>
+  </section>
+
+  <section class="card space-y-3">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Workout calendar" %}</h2>
+    <div class="overflow-x-auto pb-1">
+      <div class="heatmap" aria-hidden="true">
+        {% for cell in heatmap %}
+          <span class="heat heat-{{ cell.level }}{% if not cell.in_range %} heat-pad{% endif %}" title="{{ cell.date|date:'N j, Y' }} · {{ cell.count }}"></span>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="text-xs text-slate-500">{% trans "Each square is a day. Darker means more workouts." %}</p>
+  </section>
+
+  <section class="card space-y-4" id="metrics">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Body metrics" %}</h2>
+    <form method="post" action="{% url 'tracking:metrics' %}" class="space-y-3">
+      {% csrf_token %}
+      {% if metric_form.non_field_errors %}
+        <p class="text-sm text-red-600">{{ metric_form.non_field_errors }}</p>
+      {% endif %}
+      {% for field in metric_form %}
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ field.label }}</span>
+          {{ field }}
+          {{ field.errors }}
+        </label>
+      {% endfor %}
+      <button class="btn btn-primary w-full" type="submit">{% trans "Save measurement" %}</button>
+    </form>
+    <div class="relative h-44">
+      <canvas data-chart-url="{% url 'tracking:chart_body' %}"></canvas>
+    </div>
+  </section>
+
+  <section class="card space-y-4" id="photos">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Progress photos" %}</h2>
+    <form method="post" action="{% url 'tracking:photos' %}" enctype="multipart/form-data" class="space-y-3">
+      {% csrf_token %}
+      {% for field in photo_form %}
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ field.label }}</span>
+          {{ field }}
+          {{ field.errors }}
+        </label>
+      {% endfor %}
+      <button class="btn btn-primary w-full" type="submit">{% trans "Upload photo" %}</button>
+    </form>
+    {% if photos %}
+      <div class="grid grid-cols-2 gap-3">
+        {% for photo in photos %}
+          <figure class="overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10">
+            <img class="aspect-[3/4] w-full object-cover" src="{% url 'tracking:photo' photo.pk %}" alt="{% blocktrans with day=photo.date %}Progress photo from {{ day }}{% endblocktrans %}">
+            <figcaption class="flex items-center justify-between gap-2 px-2 py-2 text-xs">
+              <span>{{ photo.date|date:"N j, Y" }}</span>
+              <form method="post" action="{% url 'tracking:photo_delete' photo.pk %}">
+                {% csrf_token %}
+                <button class="font-semibold" type="submit">{% trans "Delete" %}</button>
+              </form>
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted">{% trans "Photos stay private to your account." %}</p>
+    {% endif %}
+  </section>
+</div>

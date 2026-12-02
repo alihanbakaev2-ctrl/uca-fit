@@ -1,0 +1,44 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{{ heading }}{% endblock %}
+{% block manage_main %}
+  <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'manage:exercises' %}">{% trans "Exercises" %}</a>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ heading }}</h1>
+  <form class="space-y-4" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+      {% if field.name != "secondary_muscles" and field.name != "gear" %}
+        {% include "manage/field.html" %}
+      {% endif %}
+    {% endfor %}
+    <fieldset class="space-y-2">
+      <legend class="text-sm font-semibold">{{ form.gear.label }}</legend>
+      <div class="grid gap-2">
+        {% for checkbox in form.gear %}
+          <label class="choice-card">
+            {{ checkbox.tag }}
+            <span>{{ checkbox.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <fieldset class="space-y-2">
+      <legend class="text-sm font-semibold">{{ form.secondary_muscles.label }}</legend>
+      <div class="grid gap-2">
+        {% for checkbox in form.secondary_muscles %}
+          <label class="choice-card">
+            {{ checkbox.tag }}
+            <span>{{ checkbox.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="btn btn-primary w-full" type="submit">{% trans "Save" %}</button>
+  </form>
+  {% if form.instance.pk %}
+    <form method="post" action="{% url 'manage:exercise_delete' form.instance.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-secondary w-full" type="submit">{% trans "Delete" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}

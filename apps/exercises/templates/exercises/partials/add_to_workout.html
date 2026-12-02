@@ -1,0 +1,22 @@
+{% load i18n %}
+<div id="workout-list" class="max-h-[50dvh] space-y-2 overflow-y-auto">
+  {% if add_status %}
+    <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-300" role="status">{{ add_status }}</p>
+  {% endif %}
+  {% for row in template_rows %}
+    {% if row.included %}
+      <button type="button" class="btn btn-secondary w-full" disabled>
+        {{ row.template.name }} · {% trans "Added" %}
+      </button>
+    {% else %}
+      <form method="post" action="{% url 'exercises:add' exercise.slug %}" hx-post="{% url 'exercises:add' exercise.slug %}" hx-target="#workout-list" hx-swap="outerHTML">
+        {% csrf_token %}
+        <input type="hidden" name="template" value="{{ row.template.pk }}">
+        <button type="submit" class="btn btn-secondary w-full">{{ row.template.name }}</button>
+      </form>
+    {% endif %}
+  {% empty %}
+    <p class="text-muted">{% trans "You have no workouts yet." %}</p>
+    <a class="btn btn-secondary w-full" href="{% url 'workouts:index' %}">{% trans "Open workouts" %}</a>
+  {% endfor %}
+</div>

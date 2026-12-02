@@ -1,0 +1,36 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Announcements" %}{% endblock %}
+{% block manage_main %}
+  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Announcements" %}</h1>
+  <form class="card space-y-4" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "manage/field.html" %}
+    {% endfor %}
+    <button class="btn btn-primary w-full" type="submit">{% trans "Post" %}</button>
+  </form>
+  <section class="space-y-3">
+    {% for item in announcements %}
+      <article class="card space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="text-base font-semibold">{{ item.title }}</h2>
+          {% if item.pinned %}<p class="text-sm font-semibold text-accent-600 dark:text-accent-400">{% trans "Pinned" %}</p>{% endif %}
+        </div>
+        <p class="text-sm">{{ item.body }}</p>
+        <div class="flex gap-2">
+          <form method="post" action="{% url 'manage:announcement_pin' item.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-secondary" type="submit">{% if item.pinned %}{% trans "Unpin" %}{% else %}{% trans "Pin" %}{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'manage:announcement_delete' item.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-secondary" type="submit">{% trans "Delete" %}</button>
+          </form>
+        </div>
+      </article>
+    {% empty %}
+      <p class="text-muted">{% trans "No announcements yet." %}</p>
+    {% endfor %}
+  </section>
+{% endblock %}

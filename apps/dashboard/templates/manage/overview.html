@@ -1,0 +1,59 @@
+{% extends "manage/shell.html" %}
+{% load i18n static %}
+{% block manage_title %}{% trans "Overview" %}{% endblock %}
+{% block manage_main %}
+  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Overview" %}</h1>
+  <section class="grid grid-cols-2 gap-3">
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Today's check-ins" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ checkins_today }}</p>
+    </article>
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Current occupancy" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ occupancy.present }}</p>
+      <p class="text-muted">
+        {% if occupancy.capacity %}
+          {% blocktrans with present=occupancy.present capacity=occupancy.capacity %}{{ present }} of {{ capacity }}{% endblocktrans %}
+        {% else %}
+          {% trans "Capacity not set" %}
+        {% endif %}
+      </p>
+    </article>
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Active members this week" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ active_members }}</p>
+    </article>
+    <article class="card">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "New signups" %}</p>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">{{ new_signups }}</p>
+    </article>
+  </section>
+  <section class="card space-y-2">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Most-used exercises" %}</h2>
+    {% for row in exercises %}
+      <p class="flex justify-between gap-3 text-sm"><span>{{ row.exercise__name }}</span><span class="tabular-nums">{{ row.total }}</span></p>
+    {% empty %}
+      <p class="text-muted">{% trans "No completed sets yet." %}</p>
+    {% endfor %}
+  </section>
+  <section class="card space-y-2">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Most-used templates" %}</h2>
+    {% for row in templates %}
+      <p class="flex justify-between gap-3 text-sm"><span>{{ row.template__name }}</span><span class="tabular-nums">{{ row.total }}</span></p>
+    {% empty %}
+      <p class="text-muted">{% trans "No template sessions yet." %}</p>
+    {% endfor %}
+  </section>
+  <section class="card">
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Peak hours" %}</h2>
+      <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'manage:checkins' %}">{% trans "Export check-ins" %}</a>
+    </div>
+    <div class="mt-3 h-48">
+      <canvas data-chart-payload="{{ peak_chart }}"></canvas>
+    </div>
+  </section>
+{% endblock %}
+{% block manage_js %}
+  <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
+{% endblock %}

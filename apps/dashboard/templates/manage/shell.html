@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% block manage_title %}{% trans "Manage" %}{% endblock %} · UCA Fit{% endblock %}
+{% block main %}
+  <div class="space-y-4">
+    {% include "manage/nav.html" %}
+    {% block manage_main %}{% endblock %}
+  </div>
+{% endblock %}
+{% block extra_js %}{% block manage_js %}{% endblock %}{% endblock %}

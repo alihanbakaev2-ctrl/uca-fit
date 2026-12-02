@@ -1,0 +1,49 @@
+[project]
+name = "uca-fit"
+version = "0.1.0"
+description = "Campus gym companion for the University of Central Asia."
+requires-python = ">=3.12"
+
+[tool.black]
+line-length = 88
+target-version = ["py312"]
+extend-exclude = '''
+/(
+  \.venv
+  | staticfiles
+  | tools
+  | media
+)/
+'''
+
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+extend-exclude = [".venv", "staticfiles", "tools", "media", "node_modules"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+  "accounts",
+  "achievements",
+  "config",
+  "core",
+  "exercises",
+  "gym",
+  "dashboard",
+  "tracking",
+  "workouts",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"config/settings/*.py" = ["F403", "F405"]
+"**/migrations/**" = ["E501"]
+"**/fixtures/**" = ["E501"]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings.test"
+pythonpath = [".", "apps"]
+testpaths = ["apps"]
+addopts = "-ra"

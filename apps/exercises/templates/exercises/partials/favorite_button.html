@@ -1,0 +1,21 @@
+{% load i18n %}
+{% if favorited %}
+  {% blocktrans with name=exercise.name asvar fav_label %}Remove {{ name }} from favorites{% endblocktrans %}
+{% else %}
+  {% blocktrans with name=exercise.name asvar fav_label %}Save {{ name }}{% endblocktrans %}
+{% endif %}
+<button
+  type="button"
+  class="absolute right-2 top-2 z-10 grid h-11 w-11 place-items-center rounded-full bg-white/90 shadow dark:bg-ink/80 {% if favorited %}text-accent-500{% else %}text-slate-400{% endif %}"
+  hx-post="{% url 'exercises:favorite' exercise.slug %}"
+  hx-target="this"
+  hx-swap="outerHTML"
+  aria-pressed="{% if favorited %}true{% else %}false{% endif %}"
+  aria-label="{{ fav_label }}"
+>
+  {% if favorited %}
+    {% include "components/icon.html" with name="heart-fill" icon_class="h-5 w-5" %}
+  {% else %}
+    {% include "components/icon.html" with name="heart" icon_class="h-5 w-5" %}
+  {% endif %}
+</button>

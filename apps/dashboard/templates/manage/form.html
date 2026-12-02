@@ -1,0 +1,19 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{{ heading }}{% endblock %}
+{% block manage_main %}
+  <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{{ back_url }}">{% trans "Back" %}</a>
+  <h1 class="text-2xl font-semibold tracking-tight">{{ heading }}</h1>
+  <form class="space-y-4" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "manage/field.html" %}
+    {% endfor %}
+    {% if form.non_field_errors %}
+      {% for error in form.non_field_errors %}
+        <p class="text-sm text-red-600 dark:text-red-300">{{ error }}</p>
+      {% endfor %}
+    {% endif %}
+    <button class="btn btn-primary w-full" type="submit">{% trans "Save" %}</button>
+  </form>
+{% endblock %}

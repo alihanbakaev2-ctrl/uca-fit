@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ session.name }} · UCA Fit{% endblock %}
+{% block main %}
+  <div class="space-y-4">
+    <header class="space-y-1">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ session.started_at|date:"N j, Y" }}</p>
+      <h1 class="text-2xl font-semibold tracking-tight">{{ session.name }}</h1>
+    </header>
+    {% include "workouts/partials/summary_stats.html" %}
+    {% if session.notes %}
+      <section class="card">
+        <h2 class="text-sm font-semibold">{% trans "Notes" %}</h2>
+        <p class="text-muted mt-2 whitespace-pre-wrap">{{ session.notes }}</p>
+      </section>
+    {% endif %}
+    <div class="space-y-3">
+      {% for exercise in plan.exercises %}
+        <section class="card space-y-2">
+          <h2 class="text-lg font-semibold">{{ exercise.name }}</h2>
+          <ul class="space-y-1 text-sm">
+            {% for item in exercise.sets %}
+              <li class="flex items-center justify-between gap-3">
+                <span>{% if item.warmup %}{% trans "Warm-up" %}{% else %}{{ item.set_number }}{% endif %}</span>
+                <span class="tabular-nums">{{ item.weight }} {% trans "kg" %} × {{ item.reps }}{% if item.rpe %} · RPE {{ item.rpe }}{% endif %}</span>
+                {% if item.is_pr %}
+                  {% include "components/icon.html" with name="trophy" icon_class="h-4 w-4 text-accent-500" %}
+                {% endif %}
+              </li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endfor %}
+    </div>
+    <a class="btn btn-primary w-full" href="{% url 'history:edit' session.pk %}">{% trans "Edit" %}</a>
+    <form method="post" action="{% url 'history:delete' session.pk %}" onsubmit="return confirm('{% filter escapejs %}{% trans "Delete this session?" %}{% endfilter %}');">
+      {% csrf_token %}
+      <button class="btn btn-secondary w-full" type="submit">{% trans "Delete" %}</button>
+    </form>
+  </div>
+{% endblock %}

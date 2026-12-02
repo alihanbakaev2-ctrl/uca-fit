@@ -1,0 +1,34 @@
+{% load i18n %}
+{% if today %}
+  <section class="card space-y-3">
+    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Today" %}</p>
+    {% if today.is_rest %}
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Rest day" %}</h2>
+    {% else %}
+      <h2 class="text-lg font-semibold tracking-tight">{{ today.template.name }}</h2>
+      <form method="post" action="{% url 'workouts:start' today.template.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary w-full" type="submit">{% trans "Start workout" %}</button>
+      </form>
+    {% endif %}
+    <p class="text-muted">
+      <a href="{% url 'workouts:program' today.enrollment.program_id %}">{{ today.enrollment.program.name }}</a>
+      · {% blocktrans with week=today.week_number %}Week {{ week }}{% endblocktrans %}
+    </p>
+  </section>
+{% endif %}
+<div class="flex items-center gap-2">
+  <a class="btn btn-primary flex-1" href="{% url 'workouts:create' %}">{% trans "Create workout" %}</a>
+  <a class="btn btn-secondary" href="{% url 'history:index' %}">{% trans "History" %}</a>
+</div>
+{% if workouts %}
+  <div class="space-y-3">
+    {% for workout in workouts %}
+      {% include "workouts/partials/workout_card.html" %}
+    {% endfor %}
+  </div>
+{% else %}
+  {% trans "No workouts yet" as empty_title %}
+  {% trans "Create a workout, or save one from Discover." as empty_body %}
+  {% include "components/empty_state.html" with title=empty_title body=empty_body icon="play" %}
+{% endif %}

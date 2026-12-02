@@ -1,0 +1,13 @@
+{
+  "name": "uca-fit",
+  "private": true,
+  "description": "Tailwind CSS build for UCA Fit. The standalone CLI works without Node.",
+  "scripts": {
+    "build:css": "tailwindcss -i ./static/src/input.css -o ./static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./static/src/input.css -o ./static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

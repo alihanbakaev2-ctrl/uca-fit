@@ -1,0 +1,113 @@
+{% load i18n %}
+<div class="space-y-4">
+  <header>
+    <h1 class="text-3xl font-semibold tracking-tight">
+      {% if greeting == "afternoon" %}
+        {% blocktrans with name=display_name %}Good afternoon, {{ name }}{% endblocktrans %}
+      {% elif greeting == "evening" %}
+        {% blocktrans with name=display_name %}Good evening, {{ name }}{% endblocktrans %}
+      {% else %}
+        {% blocktrans with name=display_name %}Good morning, {{ name }}{% endblocktrans %}
+      {% endif %}
+    </h1>
+    <p class="text-muted mt-2">{% trans "Campus gym companion." %}</p>
+  </header>
+
+  <section class="grid grid-cols-2 gap-3">
+    <article class="card flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Streak" %}</p>
+        <p class="mt-1 text-2xl font-semibold tabular-nums">🔥 {{ streak }}</p>
+        <p class="text-muted">{% blocktrans count days=streak %}{{ days }} day{% plural %}{{ days }} days{% endblocktrans %}</p>
+      </div>
+    </article>
+    <article class="card flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "This week" %}</p>
+        <p class="text-muted mt-1">{% blocktrans with done=goal.done target=goal.goal %}{{ done }} of {{ target }} days{% endblocktrans %}</p>
+      </div>
+      <div class="grid h-16 w-16 shrink-0 place-items-center rounded-full" style="background: conic-gradient(#FF7A1A {{ goal.percent }}%, rgba(148,163,184,0.35) 0)">
+        <div class="grid h-12 w-12 place-items-center rounded-full bg-white text-sm font-semibold tabular-nums dark:bg-panel">{{ goal.percent }}%</div>
+      </div>
+    </article>
+  </section>
+
+  <section class="card space-y-3">
+    <p class="text-xs font-semibold uppercase tracking-wider text-accent-500">{% trans "Today's session" %}</p>
+    {% if today and today.template %}
+      <h2 class="text-lg font-semibold tracking-tight">{{ today.template.name }}</h2>
+      <p class="text-muted">{{ today.enrollment.program.name }} · {% blocktrans with week=today.week_number %}Week {{ week }}{% endblocktrans %}</p>
+      {% if open_session %}
+        <a class="btn btn-primary w-full" href="{% url 'workouts:active' %}">{% trans "Resume workout" %}</a>
+      {% else %}
+        <form method="post" action="{% url 'workouts:start' today.template.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-primary w-full" type="submit">{% trans "Start" %}</button>
+        </form>
+      {% endif %}
+    {% elif today %}
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Rest day" %}</h2>
+      <p class="text-muted">{% trans "Recovery is part of the program." %}</p>
+    {% else %}
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "No workout scheduled" %}</h2>
+      <p class="text-muted">{% trans "Pick a program and today's session will show up here." %}</p>
+    {% endif %}
+    <a class="btn btn-secondary w-full" href="{% url 'workouts:index' %}">{% trans "Open workouts" %}</a>
+  </section>
+
+  <section class="card space-y-3">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Campus gym" %}</p>
+        {% if status.is_open %}
+          <h2 class="mt-1 text-lg font-semibold tracking-tight">{% trans "Open" %}</h2>
+          <p class="text-muted">{% blocktrans with hours=status.closes_hours minutes=status.closes_minutes %}Closes in {{ hours }}h {{ minutes }}m{% endblocktrans %}</p>
+        {% elif status.opens_later %}
+          <h2 class="mt-1 text-lg font-semibold tracking-tight">{% trans "Closed" %}</h2>
+          <p class="text-muted">{% trans "Opens at" %} {{ status.open_time|time:"H:i" }}</p>
+        {% else %}
+          <h2 class="mt-1 text-lg font-semibold tracking-tight">{% trans "Closed" %}</h2>
+          {% if status.closure %}<p class="text-muted">{{ status.closure.reason }}</p>{% endif %}
+        {% endif %}
+        {% if status.open_time and status.close_time and not status.closure %}
+          <p class="text-muted">{{ status.open_time|time:"H:i" }}–{{ status.close_time|time:"H:i" }}</p>
+        {% endif %}
+      </div>
+      <div class="text-right">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Crowd" %}</p>
+        <p class="mt-1 text-lg font-semibold">
+          {% if crowd.level == "busy" %}{% trans "Busy" %}
+          {% elif crowd.level == "moderate" %}{% trans "Moderate" %}
+          {% elif crowd.level == "unset" %}{% trans "Capacity not set" %}
+          {% else %}{% trans "Quiet" %}
+          {% endif %}
+        </p>
+        {% if crowd.level == "unset" %}
+          <p class="text-muted">{% blocktrans with present=crowd.present %}{{ present }} here · capacity not set{% endblocktrans %}</p>
+        {% else %}
+          <p class="text-muted">{% blocktrans with present=crowd.present capacity=crowd.capacity %}{{ present }} of {{ capacity }}{% endblocktrans %}</p>
+        {% endif %}
+      </div>
+    </div>
+    <div>
+      <h3 class="text-sm font-semibold">{% trans "Best times to come" %}</h3>
+      <div class="relative mt-2 h-44">
+        <canvas data-chart-url="{% url 'gym:crowd_chart' %}"></canvas>
+      </div>
+    </div>
+    <a class="btn btn-secondary w-full" href="{% url 'gym:index' %}">{% trans "View gym" %}</a>
+  </section>
+
+  {% if announcements %}
+    <section class="space-y-2">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Announcements" %}</h2>
+      {% for item in announcements %}
+        <article class="card">
+          <h3 class="font-semibold">{{ item.title }}</h3>
+          <p class="text-muted mt-1">{{ item.body }}</p>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+</div>

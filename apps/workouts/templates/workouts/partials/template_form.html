@@ -1,0 +1,23 @@
+{% load i18n %}
+<div id="template-details" class="space-y-4">
+  <h1 class="text-2xl font-semibold tracking-tight">{{ workout.name }}</h1>
+  {% if saved %}
+    <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-300" role="status">{% trans "Saved" %}</p>
+  {% endif %}
+  <form
+    class="space-y-4"
+    method="post"
+    action="{% url 'workouts:edit' workout.pk %}"
+    hx-post="{% url 'workouts:edit' workout.pk %}"
+    hx-trigger="change, submit"
+    hx-target="#template-details"
+    hx-swap="outerHTML"
+  >
+    {% csrf_token %}
+    {% for error in form.non_field_errors %}
+      <p class="text-sm text-red-600 dark:text-red-300">{{ error }}</p>
+    {% endfor %}
+    {% include "workouts/partials/template_fields.html" %}
+    <button class="btn btn-primary w-full" type="submit">{% trans "Save" %}</button>
+  </form>
+</div>

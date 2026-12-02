@@ -1,0 +1,33 @@
+{% load static %}
+{
+  "id": "/",
+  "name": "UCA Fit",
+  "short_name": "UCA Fit",
+  "description": "Campus gym companion for the University of Central Asia.",
+  "start_url": "{% url 'core:home' %}",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070B14",
+  "theme_color": "#0B3D91",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "{% static 'icons/icon-192.png' %}",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'icons/icon-512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "{% static 'icons/icon-maskable-512.png' %}",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

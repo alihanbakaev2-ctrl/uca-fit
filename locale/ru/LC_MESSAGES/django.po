@@ -1,0 +1,176 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: UCA Fit 0.1\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Account"
+msgstr "Аккаунт"
+
+msgid "Achievements"
+msgstr "Достижения"
+
+msgid "Active workout"
+msgstr "Текущая тренировка"
+
+msgid "Back to workouts"
+msgstr "К списку тренировок"
+
+msgid "Badges and streaks will show up here."
+msgstr "Здесь появятся значки и серии тренировок."
+
+msgid "Browse movements by muscle group once the catalog is ready."
+msgstr "Когда каталог будет готов, упражнения можно будет смотреть по группам мышц."
+
+msgid "Campus gym companion for students and staff."
+msgstr "Спутник по залу для студентов и сотрудников."
+
+msgid "Campus gym details will live here."
+msgstr "Здесь будет информация о залах кампуса."
+
+msgid "Campus gyms"
+msgstr "Залы кампусов"
+
+msgid "Change password"
+msgstr "Сменить пароль"
+
+msgid "Chart"
+msgstr "График"
+
+msgid "Charts will appear here after you log a workout."
+msgstr "Графики появятся здесь после первой записи тренировки."
+
+msgid "Close"
+msgstr "Закрыть"
+
+msgid "Create account"
+msgstr "Создать аккаунт"
+
+msgid "Exercise library is on the way"
+msgstr "Каталог упражнений скоро появится"
+
+msgid "Exercises"
+msgstr "Упражнения"
+
+msgid "Filter exercises"
+msgstr "Фильтр упражнений"
+
+msgid "Filters"
+msgstr "Фильтры"
+
+msgid "Go home"
+msgstr "На главную"
+
+msgid "Gyms"
+msgstr "Залы"
+
+msgid "Home"
+msgstr "Главная"
+
+msgid "Hours and equipment for each campus will live here."
+msgstr "Здесь будут часы работы и оборудование каждого кампуса."
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Manage email"
+msgstr "Почта"
+
+msgid "Muscle group, equipment, and campus filters will go here."
+msgstr "Здесь будут фильтры по группе мышц, оборудованию и кампусу."
+
+msgid "No sessions logged"
+msgstr "Занятий пока нет"
+
+msgid "No workouts yet"
+msgstr "Тренировок пока нет"
+
+msgid "Not found"
+msgstr "Страница не найдена"
+
+msgid "Offline ready"
+msgstr "Доступно офлайн"
+
+msgid "Open workouts"
+msgstr "К тренировкам"
+
+msgid "Primary"
+msgstr "Разделы"
+
+msgid "Profile"
+msgstr "Профиль"
+
+msgid "Progress"
+msgstr "Прогресс"
+
+msgid "Save language"
+msgstr "Сохранить язык"
+
+msgid "Sign in"
+msgstr "Войти"
+
+msgid "Sign in to save workouts on this device and across campus."
+msgstr "Войдите, чтобы сохранять тренировки на этом устройстве и на кампусе."
+
+msgid "Sign out"
+msgstr "Выйти"
+
+msgid "Signed in as"
+msgstr "Вы вошли как"
+
+msgid "Skip to content"
+msgstr "К содержанию"
+
+msgid "That page is not on the gym floor."
+msgstr "Такой страницы нет."
+
+msgid "Theme"
+msgstr "Тема"
+
+msgid "This screen is saved on your phone so you can keep training if the network drops."
+msgstr "Этот экран сохраняется на телефоне, чтобы тренировка не прерывалась без сети."
+
+msgid "Today's session"
+msgstr "Сегодняшняя тренировка"
+
+msgid "Toggle color theme"
+msgstr "Переключить тему"
+
+msgid "Training progress"
+msgstr "Прогресс тренировок"
+
+msgid "University of Central Asia"
+msgstr "Университет Центральной Азии"
+
+msgid "Use the button in the header to switch between dark and light."
+msgstr "Кнопка в шапке переключает тёмную и светлую тему."
+
+msgid "View gyms"
+msgstr "Смотреть залы"
+
+msgid "When training plans are added, they will be listed here."
+msgstr "Когда появятся планы тренировок, они будут в этом списке."
+
+msgid "Workouts"
+msgstr "Тренировки"
+
+msgid "Workouts, logs, and timers will show up here."
+msgstr "Здесь появятся тренировки, записи и таймеры."
+
+msgid "Your profile"
+msgstr "Ваш профиль"
+
+msgid "Your workouts"
+msgstr "Ваши тренировки"
+
+msgid "email address"
+msgstr "адрес электронной почты"
+
+msgid "user"
+msgstr "пользователь"
+
+msgid "users"
+msgstr "пользователи"

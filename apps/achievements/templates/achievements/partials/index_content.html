@@ -1,0 +1,28 @@
+{% load i18n %}
+<div class="space-y-4">
+  <header class="space-y-1">
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Achievements" %}</h1>
+    <p class="text-muted">{% trans "Badges and streaks" %}</p>
+    <p class="text-sm font-semibold tabular-nums">{{ earned_count }} / {{ badges|length }}</p>
+  </header>
+  {% if badges %}
+    <div class="grid grid-cols-2 gap-3">
+      {% for badge in badges %}
+        <article class="card space-y-2 {% if not badge.award %}opacity-60{% endif %}">
+          <p class="text-3xl" aria-hidden="true">{{ badge.achievement.icon }}</p>
+          <h2 class="font-semibold leading-tight">{{ badge.achievement.name }}</h2>
+          <p class="text-sm text-slate-500">{{ badge.achievement.description }}</p>
+          {% if badge.award %}
+            <p class="text-xs font-semibold text-accent-600 dark:text-accent-300">{{ badge.award.earned_at|date:"N j, Y" }}</p>
+          {% else %}
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">{% trans "Locked" %}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    {% trans "Achievements" as empty_title %}
+    {% trans "Badges and streaks will show up here." as empty_body %}
+    {% include "components/empty_state.html" with title=empty_title body=empty_body icon="trophy" %}
+  {% endif %}
+</div>

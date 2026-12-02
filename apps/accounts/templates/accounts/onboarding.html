@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Get started" %} · UCA Fit{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block main %}
+  <div id="wizard">
+    {% include "accounts/partials/onboarding_wizard.html" %}
+  </div>
+{% endblock %}

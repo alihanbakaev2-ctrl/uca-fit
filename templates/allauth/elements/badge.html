@@ -1,0 +1,4 @@
+{% load allauth %}
+<span class="ml-1 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold {% if attrs.tags and 'warning' in attrs.tags %}bg-amber-500/15 text-amber-900 dark:text-amber-100{% else %}bg-primary-500/10 text-primary-800 dark:text-primary-100{% endif %}">
+  {% slot %}{% endslot %}
+</span>

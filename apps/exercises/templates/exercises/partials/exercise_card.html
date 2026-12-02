@@ -1,0 +1,25 @@
+{% load i18n %}
+<article class="exercise-card">
+  <a href="{% url 'exercises:detail' exercise.slug %}" class="exercise-link">
+    <div class="exercise-media relative">
+      {% if exercise.image %}
+        <img src="{{ exercise.image.url }}" alt="" class="h-full w-full object-cover" loading="lazy">
+      {% else %}
+        <span class="grid h-full w-full place-items-center text-slate-400" aria-hidden="true">
+          {% include "components/icon.html" with name="dumbbell" icon_class="h-8 w-8" %}
+        </span>
+      {% endif %}
+      {% if exercise.has_video %}
+        <span class="absolute bottom-2 right-2 grid h-8 w-8 place-items-center rounded-full bg-ink/80 text-white" aria-hidden="true">
+          {% include "components/icon.html" with name="play" icon_class="h-4 w-4" %}
+        </span>
+      {% endif %}
+    </div>
+    <div class="min-w-0 flex-1 space-y-2 p-3 pr-12">
+      <h2 class="text-sm font-semibold leading-5">{{ exercise.name }}</h2>
+      <p class="text-xs font-medium text-slate-500 dark:text-slate-400">{{ exercise.get_primary_muscle_display }}</p>
+      {% include "components/badge.html" with label=exercise.get_equipment_type_display tone="accent" %}
+    </div>
+  </a>
+  {% include "exercises/partials/favorite_button.html" with exercise=exercise favorited=exercise.is_favorite %}
+</article>

@@ -1,0 +1,15 @@
+{% load i18n %}
+<label class="sr-only" for="picker-search">{% trans "Search exercises" %}</label>
+<input
+  id="picker-search"
+  class="input"
+  type="search"
+  name="q"
+  placeholder="{% trans 'Search exercises' %}"
+  autocomplete="off"
+  hx-get="{% url 'workouts:picker' workout.pk %}"
+  hx-trigger="keyup changed delay:300ms, load"
+  hx-target="#picker-results"
+  hx-swap="innerHTML"
+>
+<div id="picker-results" class="mt-3 max-h-80 space-y-2 overflow-y-auto"></div>

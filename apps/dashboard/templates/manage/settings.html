@@ -1,0 +1,61 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Gym settings" %}{% endblock %}
+{% block manage_main %}
+  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Gym settings" %}</h1>
+  <form class="card space-y-4" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "manage/field.html" %}
+    {% endfor %}
+    <button class="btn btn-primary w-full" type="submit" name="save-settings">{% trans "Save settings" %}</button>
+  </form>
+  <form class="card space-y-4" method="post">
+    {% csrf_token %}
+    {{ hours.management_form }}
+    {% for hour in hours %}
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-semibold">{{ hour.instance.get_day_of_week_display }}</legend>
+        {{ hour.id }}
+        {% for field in hour.visible_fields %}
+          {% include "manage/field.html" %}
+        {% endfor %}
+        {% for error in hour.non_field_errors %}
+          <p class="text-sm text-red-600 dark:text-red-300">{{ error }}</p>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary w-full" type="submit" name="save-hours">{% trans "Save hours" %}</button>
+  </form>
+  <section class="card space-y-3">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Special closures" %}</h2>
+    {% for closure in closures %}
+      <div class="flex items-start justify-between gap-3">
+        <p class="text-sm">
+          <span class="font-semibold">{{ closure.date|date:"M j, Y" }}</span> · {{ closure.reason }}
+          {% if closure.has_custom_hours %}
+            · {{ closure.open_time|time:"H:i" }}–{{ closure.close_time|time:"H:i" }}
+          {% else %}
+            · {% trans "Closed" %}
+          {% endif %}
+        </p>
+        <form method="post" action="{% url 'manage:closure_delete' closure.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-secondary" type="submit">{% trans "Delete" %}</button>
+        </form>
+      </div>
+    {% empty %}
+      <p class="text-muted">{% trans "No special closures." %}</p>
+    {% endfor %}
+    <form class="space-y-3" method="post">
+      {% csrf_token %}
+      {% for field in closure_form %}
+        {% include "manage/field.html" %}
+      {% endfor %}
+      {% for error in closure_form.non_field_errors %}
+        <p class="text-sm text-red-600 dark:text-red-300">{{ error }}</p>
+      {% endfor %}
+      <button class="btn btn-primary w-full" type="submit" name="save-closure">{% trans "Add closure" %}</button>
+    </form>
+  </section>
+{% endblock %}

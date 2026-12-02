@@ -1,0 +1,23 @@
+{% load i18n %}
+{% for exercise in exercises %}
+  <form method="post" action="{% url 'workouts:add_exercise' workout.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="exercise" value="{{ exercise.pk }}">
+    <button
+      type="button"
+      class="choice-card w-full"
+      hx-post="{% url 'workouts:add_exercise' workout.pk %}"
+      hx-include="closest form"
+      hx-target="#template-exercises"
+      hx-swap="outerHTML"
+      @click="$store.sheet.close()"
+    >
+      <span class="min-w-0 text-left">
+        <span class="block">{{ exercise.name }}</span>
+        <span class="block text-xs font-normal text-slate-500">{{ exercise.get_primary_muscle_display }}</span>
+      </span>
+    </button>
+  </form>
+{% empty %}
+  <p class="text-muted">{% trans "No exercises match." %}</p>
+{% endfor %}

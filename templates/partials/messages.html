@@ -1,0 +1,7 @@
+{% if messages %}
+  <ul class="mb-4 space-y-2">
+    {% for message in messages %}
+      <li class="message message-{{ message.level_tag }}" role="status">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

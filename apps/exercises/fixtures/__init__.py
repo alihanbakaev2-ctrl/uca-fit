@@ -1,0 +1,1 @@
+"""Exercise catalog fixtures."""

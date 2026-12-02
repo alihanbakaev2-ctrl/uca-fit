@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Entrance card" %} · UCA Fit{% endblock %}
+{% block main %}
+  <section class="card space-y-4 text-center">
+    <p class="text-xs font-semibold uppercase tracking-wider text-accent-500">{% trans "Campus gyms" %}</p>
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Scan to check in" %}</h1>
+    <p class="break-all text-lg font-semibold">{{ checkin_url }}</p>
+    <p class="text-muted">{% trans "Print this page and post it at the entrance. Members open the address to check in." %}</p>
+    <button class="btn btn-primary w-full" type="button" onclick="window.print()">{% trans "Print" %}</button>
+  </section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load i18n %}
+<nav id="bottom-nav" class="fixed bottom-0 left-1/2 z-40 w-full max-w-lg -translate-x-1/2 border-t border-slate-200 bg-white/95 backdrop-blur dark:border-white/10 dark:bg-ink/95 pb-[env(safe-area-inset-bottom)]" aria-label="{% trans 'Primary' %}">
+  <div class="grid grid-cols-5">
+    <a href="{% url 'core:home' %}" class="nav-link {% if nav_item == 'home' %}nav-link-active{% endif %}" {% if nav_item == 'home' %}aria-current="page"{% endif %}>
+      {% include "components/icon.html" with name="home" icon_class="h-6 w-6" %}
+      <span>{% trans "Home" %}</span>
+    </a>
+    <a href="{% url 'exercises:index' %}" class="nav-link {% if nav_item == 'exercises' %}nav-link-active{% endif %}" {% if nav_item == 'exercises' %}aria-current="page"{% endif %}>
+      {% include "components/icon.html" with name="dumbbell" icon_class="h-6 w-6" %}
+      <span>{% trans "Exercises" %}</span>
+    </a>
+    <a href="{% url 'workouts:index' %}" class="nav-link {% if nav_item == 'workouts' %}nav-link-active{% endif %}" {% if nav_item == 'workouts' %}aria-current="page"{% endif %}>
+      {% include "components/icon.html" with name="play" icon_class="h-6 w-6" %}
+      <span>{% trans "Workouts" %}</span>
+    </a>
+    <a href="{% url 'tracking:progress' %}" class="nav-link {% if nav_item == 'progress' %}nav-link-active{% endif %}" {% if nav_item == 'progress' %}aria-current="page"{% endif %}>
+      {% include "components/icon.html" with name="chart" icon_class="h-6 w-6" %}
+      <span>{% trans "Progress" %}</span>
+    </a>
+    <a href="{% url 'accounts:profile' %}" class="nav-link {% if nav_item == 'profile' %}nav-link-active{% endif %}" {% if nav_item == 'profile' %}aria-current="page"{% endif %}>
+      {% include "components/icon.html" with name="user" icon_class="h-6 w-6" %}
+      <span>{% trans "Profile" %}</span>
+    </a>
+  </div>
+</nav>

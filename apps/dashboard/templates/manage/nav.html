@@ -1,0 +1,13 @@
+{% load i18n %}
+<nav class="flex gap-2 overflow-x-auto pb-1 text-sm font-semibold" aria-label="{% trans 'Manage' %}">
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:overview' %}">{% trans "Overview" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:settings' %}">{% trans "Settings" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:equipment' %}">{% trans "Equipment" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:exercises' %}">{% trans "Exercises" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:videos' %}">{% trans "Videos" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:templates' %}">{% trans "Templates" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:programs' %}">{% trans "Programs" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:announcements' %}">{% trans "Announcements" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:challenges' %}">{% trans "Challenges" %}</a>
+  <a class="btn btn-secondary shrink-0" href="{% url 'manage:entrance' %}">{% trans "Entrance QR" %}</a>
+</nav>

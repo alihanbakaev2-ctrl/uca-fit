@@ -1,0 +1,42 @@
+{% load i18n %}
+<div id="workout-page" class="space-y-4">
+  <div class="segment-bar" role="tablist" aria-label="{% trans 'Workouts' %}">
+    <a
+      class="segment"
+      role="tab"
+      href="{% url 'workouts:index' %}?tab=mine"
+      hx-get="{% url 'workouts:index' %}?tab=mine"
+      hx-target="#workout-page"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      aria-selected="{% if tab == 'mine' %}true{% else %}false{% endif %}"
+    >{% trans "My Workouts" %}</a>
+    <a
+      class="segment"
+      role="tab"
+      href="{% url 'workouts:index' %}?tab=discover"
+      hx-get="{% url 'workouts:index' %}?tab=discover"
+      hx-target="#workout-page"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      aria-selected="{% if tab == 'discover' %}true{% else %}false{% endif %}"
+    >{% trans "Discover" %}</a>
+    <a
+      class="segment"
+      role="tab"
+      href="{% url 'workouts:index' %}?tab=programs"
+      hx-get="{% url 'workouts:index' %}?tab=programs"
+      hx-target="#workout-page"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      aria-selected="{% if tab == 'programs' %}true{% else %}false{% endif %}"
+    >{% trans "Programs" %}</a>
+  </div>
+  {% if tab == "discover" %}
+    {% include "workouts/partials/discover.html" %}
+  {% elif tab == "programs" %}
+    {% include "workouts/partials/programs.html" %}
+  {% else %}
+    {% include "workouts/partials/mine.html" %}
+  {% endif %}
+</div>

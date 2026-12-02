@@ -1,0 +1,39 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Program" %}{% endblock %}
+{% block manage_main %}
+  <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'manage:programs' %}">{% trans "Programs" %}</a>
+  <h1 class="text-2xl font-semibold tracking-tight">{% if program %}{{ program.name }}{% else %}{% trans "New program" %}{% endif %}</h1>
+  <form class="space-y-4" method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      {% include "manage/field.html" %}
+    {% endfor %}
+    {% for error in errors %}
+      <p class="text-sm text-red-600 dark:text-red-300">{{ error }}</p>
+    {% endfor %}
+    {% for week in grid %}
+      <fieldset class="card space-y-2">
+        <legend class="text-sm font-semibold">{% blocktrans with number=week.number %}Week {{ number }}{% endblocktrans %}</legend>
+        {% for cell in week.cells %}
+          <label class="block text-sm font-semibold">
+            {{ cell.label }}
+            <select class="input mt-1.5" name="{{ cell.name }}">
+              <option value="">{% trans "Rest" %}</option>
+              {% for workout in templates %}
+                <option value="{{ workout.pk }}" {% if cell.selected == workout.pk %}selected{% endif %}>{{ workout.name }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        {% endfor %}
+      </fieldset>
+    {% endfor %}
+    <button class="btn btn-primary w-full" type="submit">{% trans "Save" %}</button>
+  </form>
+  {% if program %}
+    <form method="post" action="{% url 'manage:program_delete' program.pk %}">
+      {% csrf_token %}
+      <button class="btn btn-secondary w-full" type="submit">{% trans "Delete" %}</button>
+    </form>
+  {% endif %}
+{% endblock %}

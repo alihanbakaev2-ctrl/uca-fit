@@ -1,0 +1,18 @@
+{% load i18n %}
+<div class="space-y-3" @click="$store.workout.pickFromEvent($event)">
+  <label class="block">
+    <span class="sr-only">{% trans "Search exercises" %}</span>
+    <input
+      class="input"
+      type="search"
+      name="q"
+      placeholder="{% trans 'Search exercises' %}"
+      hx-get="{% url 'workouts:session_picker' %}"
+      hx-trigger="keyup changed delay:300ms, load"
+      hx-target="#session-picker-results"
+      hx-include="this"
+      autocomplete="off"
+    >
+  </label>
+  <div id="session-picker-results" class="max-h-80 space-y-2 overflow-y-auto"></div>
+</div>

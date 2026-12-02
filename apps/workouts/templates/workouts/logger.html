@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{% trans "Active workout" %} · UCA Fit{% endblock %}
+{% block site_header %}{% endblock %}
+{% block main_class %}flex-1 px-0 pb-6 pt-0{% endblock %}
+{% block main %}
+  {% include "workouts/partials/logger.html" %}
+{% endblock %}
+{% block bottom_nav %}{% endblock %}
+{% block extra_js %}
+  <script src="{% static 'vendor/sortable.min.js' %}" defer></script>
+  <script src="{% static 'js/workout.js' %}" defer></script>
+{% endblock %}

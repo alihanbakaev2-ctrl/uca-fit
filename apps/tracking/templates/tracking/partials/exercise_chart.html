@@ -1,0 +1,28 @@
+{% load i18n %}
+<div id="exercise-chart" class="card space-y-3">
+  <h2 class="text-lg font-semibold tracking-tight">{% trans "Exercise progress" %}</h2>
+  <label class="block space-y-2">
+    <span class="sr-only">{% trans "Exercise" %}</span>
+    <select
+      class="input"
+      name="exercise"
+      hx-get="{% url 'tracking:chart_exercise' %}?range={{ range_key }}"
+      hx-target="#exercise-chart"
+      hx-swap="outerHTML"
+      hx-trigger="change"
+      hx-include="this"
+    >
+      <option value="">{% trans "Pick an exercise" %}</option>
+      {% for exercise in exercises %}
+        <option value="{{ exercise.pk }}" {% if selected_exercise == exercise.pk|stringformat:"s" %}selected{% endif %}>{{ exercise.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% if selected_exercise %}
+    <div class="relative h-52">
+      <canvas data-chart-url="{% url 'tracking:chart_exercise' %}?range={{ range_key }}&amp;exercise={{ selected_exercise }}"></canvas>
+    </div>
+  {% else %}
+    <p class="text-muted">{% trans "Pick an exercise to see weight, estimated 1RM, and volume." %}</p>
+  {% endif %}
+</div>

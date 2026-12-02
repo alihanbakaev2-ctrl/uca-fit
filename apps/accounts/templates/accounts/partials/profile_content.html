@@ -1,0 +1,38 @@
+{% load i18n %}
+<div class="space-y-4">
+  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Profile" %}</h1>
+  {% if user.is_authenticated %}
+    <section class="card">
+      <p class="text-muted">{% trans "Signed in as" %}</p>
+      {% if user.profile.full_name %}
+        <p class="mt-1 text-lg font-semibold">{{ user.profile.full_name }}</p>
+      {% endif %}
+      <p class="mt-1 break-all text-lg font-semibold">{{ user.email }}</p>
+      <div class="mt-4 grid gap-2">
+        <a class="btn btn-secondary" href="{% url 'account_email' %}">{% trans "Manage email" %}</a>
+        <a class="btn btn-secondary" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
+        <a class="btn btn-secondary" href="{% url 'achievements:index' %}">{% trans "Achievements" %}</a>
+        <a class="btn btn-secondary" href="{% url 'account_logout' %}">{% trans "Sign out" %}</a>
+      </div>
+    </section>
+  {% else %}
+    <section class="card">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Your profile" %}</h2>
+      <p class="text-muted mt-2">{% trans "Sign in to save workouts on this device and across campus." %}</p>
+      <a class="btn btn-primary mt-4 w-full" href="{% url 'account_login' %}">{% trans "Sign in" %}</a>
+      <a class="btn btn-secondary mt-2 w-full" href="{% url 'account_signup' %}">{% trans "Create account" %}</a>
+    </section>
+  {% endif %}
+  <section class="card space-y-3">
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Language" %}</h2>
+    {% get_current_language as LANGUAGE_CODE %}
+    <form action="{% url 'set_language' %}" method="post" class="grid grid-cols-2 gap-2">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button class="btn {% if LANGUAGE_CODE == 'en' %}btn-primary{% else %}btn-secondary{% endif %}" type="submit" name="language" value="en">English</button>
+      <button class="btn {% if LANGUAGE_CODE == 'ru' %}btn-primary{% else %}btn-secondary{% endif %}" type="submit" name="language" value="ru">Русский</button>
+    </form>
+    <h2 class="text-lg font-semibold tracking-tight">{% trans "Theme" %}</h2>
+    <p class="text-muted">{% trans "Use the button in the header to switch between dark and light." %}</p>
+  </section>
+</div>

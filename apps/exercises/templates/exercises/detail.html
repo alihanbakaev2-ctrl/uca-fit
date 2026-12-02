@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load i18n static %}
+{% block title %}{{ exercise.name }} · UCA Fit{% endblock %}
+{% block main %}
+  {% trans "Add to workout" as add_title %}
+  <article class="space-y-4">
+    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
+    {% if exercise.has_video %}
+      <video
+        class="aspect-video w-full rounded-3xl bg-black"
+        controls
+        playsinline
+        preload="metadata"
+        loading="lazy"
+        {% if exercise.thumbnail %}poster="{{ exercise.thumbnail.url }}"{% elif exercise.image %}poster="{{ exercise.image.url }}"{% endif %}
+        src="{{ exercise.video_file.url }}"
+      ></video>
+    {% else %}
+      <div class="grid aspect-video w-full place-items-center rounded-3xl bg-slate-200 px-6 text-center text-slate-500 dark:bg-white/5">
+        <p class="font-semibold">{% trans "Demo video coming soon" %}</p>
+      </div>
+    {% endif %}
+    <div class="relative">
+      <h1 class="pr-14 text-2xl font-semibold tracking-tight">{{ exercise.name }}</h1>
+      {% include "exercises/partials/favorite_button.html" with exercise=exercise favorited=is_favorite %}
+    </div>
+    <section class="card space-y-2">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Where to find it in the gym" %}</h2>
+      {% for item in gear %}
+        <p class="text-sm"><span class="font-semibold">{{ item.name }}</span>{% if item.notes %} · {{ item.notes }}{% endif %}</p>
+      {% empty %}
+        <p class="text-muted">{{ exercise.get_equipment_type_display }}</p>
+      {% endfor %}
+    </section>
+    {% if exercise.manager_note %}
+      <p class="card text-sm">{{ exercise.manager_note }}</p>
+    {% endif %}
+    {% if exercise.created_by_id == user.id and exercise.status == "private" %}
+      <form method="post" action="{% url 'exercises:suggest' exercise.slug %}">
+        {% csrf_token %}
+        <button class="btn btn-secondary w-full" type="submit">{% trans "Suggest to gym" %}</button>
+      </form>
+    {% elif exercise.created_by_id == user.id and exercise.status == "pending" %}
+      <p class="text-muted">{% trans "Waiting for a gym manager to review this exercise." %}</p>
+    {% endif %}
+    {% if exercise.description %}
+      <p class="text-muted">{{ exercise.description }}</p>
+    {% endif %}
+    <section class="card space-y-3">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Muscles" %}</h2>
+      <div class="flex flex-wrap gap-2">
+        {% include "components/badge.html" with label=exercise.get_primary_muscle_display tone="accent" %}
+        {% for label in secondary_muscles %}
+          {% include "components/badge.html" with label=label %}
+        {% endfor %}
+      </div>
+    </section>
+    {% if instructions %}
+      <section class="card">
+        <h2 class="text-lg font-semibold tracking-tight">{% trans "Instructions" %}</h2>
+        <ol class="mt-3 list-decimal space-y-2 pl-5 text-sm leading-6">
+          {% for step in instructions %}
+            <li>{{ step }}</li>
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+    {% if tips %}
+      <section class="card">
+        <h2 class="text-lg font-semibold tracking-tight">{% trans "Form tips" %}</h2>
+        <ul class="mt-3 list-disc space-y-2 pl-5 text-sm leading-6">
+          {% for tip in tips %}
+            <li>{{ tip }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    <section class="card">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Your personal best" %}</h2>
+      {% if best %}
+        <p class="mt-2 text-2xl font-semibold">{{ best.weight_kg }} kg × {{ best.reps }}</p>
+        <p class="text-muted">{% blocktrans with value=best.estimated_1rm %}Estimated 1RM {{ value }} kg{% endblocktrans %}</p>
+      {% else %}
+        <p class="text-muted mt-2">{% trans "No sets logged yet." %}</p>
+      {% endif %}
+    </section>
+    <section class="card">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Last 5 sets" %}</h2>
+      <ul class="mt-3 space-y-2">
+        {% for item in recent_sets %}
+          <li class="flex items-center justify-between gap-3 text-sm">
+            <span class="font-semibold">{{ item.weight_kg }} kg × {{ item.reps }}</span>
+            <span class="text-muted">{{ item.completed_at|date:"N j" }}</span>
+          </li>
+        {% empty %}
+          <li class="text-muted">{% trans "No sets logged yet." %}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="card">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Weight over time" %}</h2>
+      {% if chart_json %}
+        <div class="mt-3 h-48">
+          <canvas data-chart-payload="{{ chart_json }}"></canvas>
+        </div>
+      {% else %}
+        <p class="text-muted mt-2">{% trans "Log a set to see your progress." %}</p>
+      {% endif %}
+    </section>
+    <button type="button" class="btn btn-primary w-full" @click="$store.sheet.open('add-workout')">{% trans "Add to workout" %}</button>
+  </article>
+  {% include "components/bottom_sheet.html" with sheet_id="add-workout" sheet_title=add_title sheet_template="exercises/partials/add_to_workout.html" %}
+{% endblock %}
+{% block extra_js %}
+  {% if chart_json %}
+    <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
+  {% endif %}
+{% endblock %}

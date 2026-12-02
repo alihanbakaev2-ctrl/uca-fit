@@ -1,0 +1,35 @@
+{% load i18n %}
+<dl class="grid grid-cols-2 gap-3">
+  <div class="rounded-2xl bg-slate-100 px-3 py-3 dark:bg-white/5">
+    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Duration" %}</dt>
+    <dd class="mt-1 text-xl font-semibold tabular-nums">{{ summary.duration_label }}</dd>
+  </div>
+  <div class="rounded-2xl bg-slate-100 px-3 py-3 dark:bg-white/5">
+    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Volume" %}</dt>
+    <dd class="mt-1 text-xl font-semibold tabular-nums">{{ summary.volume }} {% trans "kg" %}</dd>
+  </div>
+  <div class="rounded-2xl bg-slate-100 px-3 py-3 dark:bg-white/5">
+    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Sets" %}</dt>
+    <dd class="mt-1 text-xl font-semibold tabular-nums">{{ summary.sets }}</dd>
+  </div>
+  <div class="rounded-2xl bg-slate-100 px-3 py-3 dark:bg-white/5">
+    <dt class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "PRs" %}</dt>
+    <dd class="mt-1 text-xl font-semibold tabular-nums">{{ summary.prs|length }}</dd>
+  </div>
+</dl>
+{% if summary.muscles %}
+  <p class="text-muted">
+    <span class="font-semibold text-slate-800 dark:text-slate-100">{% trans "Muscles" %}</span>
+    {{ summary.muscles|join:", " }}
+  </p>
+{% endif %}
+{% if summary.prs %}
+  <ul class="space-y-2">
+    {% for row in summary.prs %}
+      <li class="flex items-center gap-2 text-sm font-semibold">
+        {% include "components/icon.html" with name="trophy" icon_class="h-5 w-5 text-accent-500" %}
+        <span>{{ row.exercise.name }} · {{ row.weight_kg }} × {{ row.reps }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% endif %}

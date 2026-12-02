@@ -1,0 +1,48 @@
+{% load i18n %}
+<li id="row-{{ form.instance.pk }}" class="card space-y-3" data-row-id="{{ form.instance.pk }}">
+  <div class="flex items-center gap-2">
+    <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-slate-500" data-drag-handle aria-label="{% trans 'Drag to reorder' %}">
+      {% include "components/icon.html" with name="grip" icon_class="h-5 w-5" %}
+    </button>
+    <h3 class="min-w-0 text-base font-semibold tracking-tight">{{ form.instance.exercise.name }}</h3>
+  </div>
+  <form
+    class="space-y-3"
+    method="post"
+    action="{% url 'workouts:row' form.instance.pk %}"
+    hx-post="{% url 'workouts:row' form.instance.pk %}"
+    hx-trigger="change"
+    hx-target="closest li"
+    hx-swap="outerHTML"
+  >
+    {% csrf_token %}
+    <div class="grid grid-cols-2 gap-2">
+      {% for field in form %}
+        {% if field.name != "notes" %}
+          <div>
+            <label class="mb-1 block text-xs font-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}
+              <p class="mt-1 text-xs text-red-600 dark:text-red-300">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    <div>
+      <label class="mb-1 block text-xs font-semibold" for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+      {{ form.notes }}
+      {% for error in form.notes.errors %}
+        <p class="mt-1 text-xs text-red-600 dark:text-red-300">{{ error }}</p>
+      {% endfor %}
+    </div>
+  </form>
+  <button
+    type="button"
+    class="btn btn-secondary w-full"
+    hx-post="{% url 'workouts:row_delete' form.instance.pk %}"
+    hx-target="#template-exercises"
+    hx-swap="outerHTML"
+    hx-confirm="{% trans 'Remove this exercise?' %}"
+  >{% trans "Remove exercise" %}</button>
+</li>

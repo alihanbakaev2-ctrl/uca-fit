@@ -1,0 +1,15 @@
+{% load i18n %}
+{% for exercise in exercises %}
+  <button
+    type="button"
+    class="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 px-3 text-left dark:border-white/10"
+    data-pick-id="{{ exercise.pk }}"
+    data-pick-name="{{ exercise.name }}"
+    data-pick-muscle="{{ exercise.get_primary_muscle_display }}"
+  >
+    <span class="font-semibold">{{ exercise.name }}</span>
+    <span class="text-xs text-slate-500">{{ exercise.get_primary_muscle_display }}</span>
+  </button>
+{% empty %}
+  <p class="text-muted">{% trans "No exercises match." %}</p>
+{% endfor %}

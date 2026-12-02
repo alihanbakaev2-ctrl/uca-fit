@@ -1,0 +1,11 @@
+{% load i18n %}
+<div id="exercise-more">
+  {% if next_url %}
+    <button type="button" class="btn btn-secondary mt-4 w-full" hx-get="{{ next_url }}" hx-target="#exercise-more" hx-swap="outerHTML" hx-push-url="false">{% trans "Load more" %}</button>
+  {% endif %}
+</div>
+<div hx-swap-oob="beforeend:#exercise-grid">
+  {% for exercise in exercises %}
+    {% include "exercises/partials/exercise_card.html" with exercise=exercise %}
+  {% endfor %}
+</div>

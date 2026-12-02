@@ -1,0 +1,144 @@
+{% load i18n %}
+<div class="space-y-4">
+  <div>
+    <div class="flex gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ progress }}">
+      {% for marker in "12345" %}
+        <span class="h-1.5 flex-1 rounded-full {% if forloop.counter <= progress %}bg-accent-500{% else %}bg-slate-300 dark:bg-white/15{% endif %}"></span>
+      {% endfor %}
+    </div>
+    <p class="text-muted mt-3">
+      {% if step < 6 %}
+        {% blocktrans with current=progress %}Step {{ current }} of 5{% endblocktrans %}
+      {% else %}
+        {% trans "Recommended for you" %}
+      {% endif %}
+    </p>
+  </div>
+
+  {% if step == 6 %}
+    <section class="space-y-4">
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Your program" %}</h1>
+      {% if program %}
+        <article class="card space-y-2">
+          <h2 class="text-lg font-semibold tracking-tight">{{ program.name }}</h2>
+          {% if program.description %}<p class="text-muted">{{ program.description }}</p>{% endif %}
+          <p class="text-sm font-semibold">
+            {{ program.get_level_display }} · {{ program.get_goal_display }}
+          </p>
+          <p class="text-muted">
+            {% blocktrans with weeks=program.weeks days=program.days_per_week %}{{ weeks }} weeks · {{ days }} days a week{% endblocktrans %}
+          </p>
+        </article>
+        <form method="post" action="{% url 'accounts:onboarding_start' %}">
+          {% csrf_token %}
+          <button class="btn btn-primary w-full" type="submit">{% trans "Start this program" %}</button>
+        </form>
+      {% else %}
+        <p class="text-muted">{% trans "No official program is published yet. You can start training from the workout tab." %}</p>
+        <form method="post" action="{% url 'accounts:onboarding_start' %}">
+          {% csrf_token %}
+          <button class="btn btn-primary w-full" type="submit">{% trans "Continue" %}</button>
+        </form>
+      {% endif %}
+    </section>
+  {% else %}
+    <form
+      class="auth-form space-y-4"
+      method="post"
+      action="{% url 'accounts:onboarding_step' step=step %}"
+      hx-post="{% url 'accounts:onboarding_step' step=step %}"
+      hx-target="#wizard"
+      hx-swap="innerHTML"
+    >
+      {% csrf_token %}
+      {% if step == 1 %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "About you" %}</h1>
+        <p>
+          <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
+          {{ form.full_name.errors }}
+          {{ form.full_name }}
+        </p>
+        <p>
+          <label for="{{ form.faculty.id_for_label }}">{{ form.faculty.label }}</label>
+          {{ form.faculty.errors }}
+          {{ form.faculty }}
+        </p>
+      {% elif step == 2 %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "What is your goal?" %}</h1>
+        {{ form.goal.errors }}
+        <div class="grid gap-2">
+          {% for card in goal_cards %}
+            <label class="choice-card">
+              <input class="sr-only" type="radio" name="goal" value="{{ card.value }}" {% if form.goal.value == card.value %}checked{% endif %} required>
+              <span class="text-xl" aria-hidden="true">{{ card.icon }}</span>
+              <span>{{ card.label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      {% elif step == 3 %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "How long have you trained?" %}</h1>
+        {{ form.experience.errors }}
+        <div class="grid gap-2">
+          {% for card in experience_cards %}
+            <label class="choice-card">
+              <input class="sr-only" type="radio" name="experience" value="{{ card.value }}" {% if form.experience.value == card.value %}checked{% endif %} required>
+              <span class="text-xl" aria-hidden="true">{{ card.icon }}</span>
+              <span>{{ card.label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      {% elif step == 4 %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Your week" %}</h1>
+        <fieldset class="space-y-2">
+          <legend class="text-sm font-semibold">{{ form.days_per_week.label }}</legend>
+          {{ form.days_per_week.errors }}
+          <div class="grid grid-cols-5 gap-2">
+            {% for value, label in form.days_per_week.field.choices %}
+              <label class="choice-card justify-center px-0">
+                <input class="sr-only" type="radio" name="days_per_week" value="{{ value }}" {% if form.days_per_week.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %} required>
+                <span>{{ label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+        <fieldset class="space-y-2">
+          <legend class="text-sm font-semibold">{{ form.session_length_min.label }}</legend>
+          {{ form.session_length_min.errors }}
+          <div class="grid grid-cols-2 gap-2">
+            {% for value, label in form.session_length_min.field.choices %}
+              <label class="choice-card justify-center">
+                <input class="sr-only" type="radio" name="session_length_min" value="{{ value }}" {% if form.session_length_min.value|stringformat:"s" == value|stringformat:"s" %}checked{% endif %} required>
+                <span>{{ label }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% elif step == 5 %}
+        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Body stats" %}</h1>
+        <p class="text-muted">{% trans "Optional. You can add these later from your profile." %}</p>
+        <p>
+          <label for="{{ form.height_cm.id_for_label }}">{{ form.height_cm.label }}</label>
+          {{ form.height_cm.errors }}
+          {{ form.height_cm }}
+        </p>
+        <p>
+          <label for="{{ form.weight_kg.id_for_label }}">{{ form.weight_kg.label }}</label>
+          {{ form.weight_kg.errors }}
+          {{ form.weight_kg }}
+        </p>
+      {% endif %}
+
+      <div class="grid gap-2">
+        <button class="btn btn-primary w-full" type="submit">
+          {% if step == 5 %}{% trans "See my program" %}{% else %}{% trans "Continue" %}{% endif %}
+        </button>
+        {% if step == 5 %}
+          <button class="btn btn-secondary w-full" type="submit" name="skip" value="1">{% trans "Skip" %}</button>
+        {% endif %}
+        {% if step > 1 %}
+          <a class="btn btn-secondary w-full" href="{% url 'accounts:onboarding_step' step=step|add:'-1' %}">{% trans "Back" %}</a>
+        {% endif %}
+      </div>
+    </form>
+  {% endif %}
+</div>

@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="grid grid-cols-2 gap-2">
+  <button type="button" class="btn" :class="layout === 'grid' ? 'btn-primary' : 'btn-secondary'" @click="layout = 'grid'; saveLayout('grid')" :aria-pressed="layout === 'grid'">{% trans "Grid" %}</button>
+  <button type="button" class="btn" :class="layout === 'list' ? 'btn-primary' : 'btn-secondary'" @click="layout = 'list'; saveLayout('list')" :aria-pressed="layout === 'list'">{% trans "List" %}</button>
+</div>

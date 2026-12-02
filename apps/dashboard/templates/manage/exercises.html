@@ -1,0 +1,66 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Exercises" %}{% endblock %}
+{% block manage_main %}
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Exercises" %}</h1>
+    <a class="btn btn-primary" href="{% url 'manage:exercise_new' %}">{% trans "Add" %}</a>
+  </div>
+  {% if pending_count %}
+    <p class="text-sm font-semibold text-accent-600 dark:text-accent-400">{% blocktrans count count=pending_count %}{{ count }} suggestion waiting{% plural %}{{ count }} suggestions waiting{% endblocktrans %}</p>
+  {% endif %}
+  <form class="card grid gap-3" method="get">
+    <label class="block text-sm font-semibold">
+      {% trans "Equipment type" %}
+      <select class="input mt-1.5" name="equipment">
+        <option value="">{% trans "All" %}</option>
+        {% for value, label in equipment_choices %}
+          <option value="{{ value }}" {% if equipment == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="block text-sm font-semibold">
+      {% trans "Status" %}
+      <select class="input mt-1.5" name="status">
+        <option value="">{% trans "All" %}</option>
+        {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn btn-secondary w-full" type="submit">{% trans "Filter" %}</button>
+  </form>
+  <section class="space-y-3">
+    {% for exercise in exercises %}
+      <article class="card space-y-2">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">{{ exercise.name }}</h2>
+            <p class="text-muted">{{ exercise.get_equipment_type_display }} · {{ exercise.get_status_display }}{% if not exercise.is_active %} · {% trans "Inactive" %}{% endif %}</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-secondary" href="{% url 'manage:exercise_edit' exercise.pk %}">{% trans "Edit" %}</a>
+          {% if exercise.status == "pending" %}
+            <form method="post" action="{% url 'manage:exercise_moderate' exercise.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-primary" type="submit" name="action" value="approve">{% trans "Approve" %}</button>
+            </form>
+            <form method="post" action="{% url 'manage:exercise_moderate' exercise.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary" type="submit" name="action" value="reject">{% trans "Reject" %}</button>
+            </form>
+          {% endif %}
+          {% if exercise.is_active %}
+            <form method="post" action="{% url 'manage:exercise_deactivate' exercise.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-secondary" type="submit">{% trans "Deactivate" %}</button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p class="text-muted">{% trans "No exercises match." %}</p>
+    {% endfor %}
+  </section>
+{% endblock %}

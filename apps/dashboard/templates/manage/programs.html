@@ -1,0 +1,22 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Programs" %}{% endblock %}
+{% block manage_main %}
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Programs" %}</h1>
+    <a class="btn btn-primary" href="{% url 'manage:program_new' %}">{% trans "Add" %}</a>
+  </div>
+  <section class="space-y-3">
+    {% for program in programs %}
+      <article class="card flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-semibold">{{ program.name }}</h2>
+          <p class="text-muted">{{ program.weeks }} {% trans "weeks" %} · {{ program.days_per_week }} {% trans "days" %}</p>
+        </div>
+        <a class="btn btn-secondary" href="{% url 'manage:program_edit' program.pk %}">{% trans "Edit" %}</a>
+      </article>
+    {% empty %}
+      <p class="text-muted">{% trans "No official programs yet." %}</p>
+    {% endfor %}
+  </section>
+{% endblock %}

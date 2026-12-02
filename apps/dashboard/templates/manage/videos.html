@@ -1,0 +1,30 @@
+{% extends "manage/shell.html" %}
+{% load i18n %}
+{% block manage_title %}{% trans "Videos" %}{% endblock %}
+{% block manage_main %}
+  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Videos" %}</h1>
+  <p class="text-lg font-semibold">{% blocktrans with ready=coverage.ready total=coverage.total %}{{ ready }} of {{ total }} have videos{% endblocktrans %}</p>
+  <p class="text-muted">{{ guidance }}</p>
+  <section class="space-y-3">
+    {% for exercise in exercises %}
+      <article id="exercise-{{ exercise.pk }}" class="card space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <h2 class="text-base font-semibold">{{ exercise.name }}</h2>
+          <p class="shrink-0 text-sm font-semibold">{% if exercise.has_video %}{% trans "Has video" %}{% else %}{% trans "Missing" %}{% endif %}</p>
+        </div>
+        <form class="space-y-2" method="post" action="{% url 'manage:video' exercise.pk %}" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input class="input" type="file" name="video_file" accept="video/mp4,video/webm,.mp4,.webm">
+          <div class="flex gap-2">
+            <button class="btn btn-primary flex-1" type="submit" name="action" value="upload">{% if exercise.has_video %}{% trans "Replace" %}{% else %}{% trans "Upload" %}{% endif %}</button>
+            {% if exercise.has_video %}
+              <button class="btn btn-secondary flex-1" type="submit" name="action" value="delete">{% trans "Delete" %}</button>
+            {% endif %}
+          </div>
+        </form>
+      </article>
+    {% empty %}
+      <p class="text-muted">{% trans "No official exercises yet." %}</p>
+    {% endfor %}
+  </section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "History" %} · UCA Fit{% endblock %}
+{% block main %}
+  <div class="space-y-4">
+    <header class="space-y-1">
+      <h1 class="text-2xl font-semibold tracking-tight">{% trans "History" %}</h1>
+      <p class="text-muted">{% trans "Past sessions you finished." %}</p>
+    </header>
+    {% if page.object_list %}
+      <div class="space-y-3">
+        {% for session in page %}
+          <a class="card block space-y-1" href="{% url 'history:detail' session.pk %}">
+            <h2 class="text-lg font-semibold">{{ session.name }}</h2>
+            <p class="text-muted">{{ session.started_at|date:"N j, Y" }} · {{ session.total_volume_kg }} {% trans "kg" %}</p>
+          </a>
+        {% endfor %}
+      </div>
+      {% if page.paginator.num_pages > 1 %}
+        <nav class="flex items-center justify-between" aria-label="{% trans 'Pagination' %}">
+          {% if page.has_previous %}
+            <a class="btn btn-secondary" href="?page={{ page.previous_page_number }}">{% trans "Previous" %}</a>
+          {% else %}
+            <span></span>
+          {% endif %}
+          <p class="text-sm text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }}</p>
+          {% if page.has_next %}
+            <a class="btn btn-secondary" href="?page={{ page.next_page_number }}">{% trans "Next" %}</a>
+          {% else %}
+            <span></span>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% else %}
+      {% trans "No sessions yet" as empty_title %}
+      {% trans "Finish a workout and it will show up here." as empty_body %}
+      {% include "components/empty_state.html" with title=empty_title body=empty_body icon="trophy" %}
+    {% endif %}
+  </div>
+{% endblock %}

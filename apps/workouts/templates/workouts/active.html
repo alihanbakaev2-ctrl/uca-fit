@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Active workout" %} · UCA Fit{% endblock %}
+{% block main %}
+  {% include "workouts/partials/active_content.html" %}
+{% endblock %}

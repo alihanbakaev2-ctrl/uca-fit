@@ -1,0 +1,55 @@
+{% load i18n %}
+<form
+  id="discover-filters"
+  method="get"
+  action="{% url 'workouts:index' %}"
+  hx-get="{% url 'workouts:index' %}"
+  hx-trigger="change from:.chip-input"
+  hx-target="#workout-page"
+  hx-swap="outerHTML"
+  hx-push-url="true"
+  class="space-y-4"
+>
+  <input type="hidden" name="tab" value="discover">
+  {% for group in filter_groups %}
+    <div class="space-y-2">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ group.label }}</p>
+      <div class="flex gap-2 overflow-x-auto pb-1">
+        {% for value, label in group.choices %}
+          <label class="chip">
+            <input class="chip-input" type="checkbox" name="{{ group.key }}" value="{{ value }}" {% if value in group.selected %}checked{% endif %}>
+            <span>{{ label }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</form>
+{% if has_filters %}
+  <a
+    class="text-sm font-semibold text-accent-600 dark:text-accent-400"
+    href="{% url 'workouts:index' %}?tab=discover"
+    hx-get="{% url 'workouts:index' %}?tab=discover"
+    hx-target="#workout-page"
+    hx-swap="outerHTML"
+    hx-push-url="true"
+  >{% trans "Clear filters" %}</a>
+{% endif %}
+{% if workouts %}
+  <div class="space-y-3">
+    {% for workout in workouts %}
+      <a class="card block space-y-1" href="{% url 'workouts:preview' workout.pk %}">
+        <h2 class="text-lg font-semibold tracking-tight">{{ workout.name }}</h2>
+        <p class="text-muted">
+          {{ workout.get_level_display }} · {{ workout.get_goal_display }}
+          · {% blocktrans with minutes=workout.est_duration_min %}{{ minutes }} min{% endblocktrans %}
+          · {% blocktrans count counter=workout.exercise_count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
+        </p>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  {% trans "No workouts match" as empty_title %}
+  {% trans "Try another level, goal, or duration." as empty_body %}
+  {% include "components/empty_state.html" with title=empty_title body=empty_body icon="play" %}
+{% endif %}
