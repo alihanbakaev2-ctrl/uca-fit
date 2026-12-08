@@ -388,14 +388,14 @@ function createWorkoutStore(server) {
     },
 
     async removeSet(exercise, set) {
+      if (set.done || exercise.sets.length <= 1) {
+        return;
+      }
       const id = set.id;
       exercise.sets = exercise.sets.filter((item) => item !== set);
       exercise.sets.forEach((item, index) => {
         item.set_number = index + 1;
       });
-      if (!exercise.sets.length) {
-        this.exercises = this.exercises.filter((item) => item !== exercise);
-      }
       this.persist();
       if (!id) {
         return;
@@ -413,11 +413,13 @@ function createWorkoutStore(server) {
       this.persist();
       try {
         for (let index = 0; index < ids.length; index += 1) {
-          await postForm(this.urls.delete_set.replace("/0/", "/" + ids[index] + "/"), {});
+          await postForm(this.urls.delete_set.replace("/0/", "/" + ids[index] + "/"), {
+            force: "1",
+          });
         }
         await this.syncOrder();
       } catch (error) {
-        ids.forEach((id) => this.enqueue({ kind: "delete", id }));
+        ids.forEach((id) => this.enqueue({ kind: "delete", id, force: true }));
         this.enqueue({ kind: "order" });
       }
     },
@@ -643,7 +645,9 @@ function createWorkoutStore(server) {
         return true;
       }
       if (item.kind === "delete") {
-        await postForm(this.urls.delete_set.replace("/0/", "/" + item.id + "/"), {});
+        await postForm(this.urls.delete_set.replace("/0/", "/" + item.id + "/"), {
+          force: item.force ? "1" : "",
+        });
         return true;
       }
       if (item.kind === "add-exercise") {

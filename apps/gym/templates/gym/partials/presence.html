@@ -1,14 +1,14 @@
 {% load i18n %}
-<div id="gym-presence" class="card space-y-3">
-  <h2 class="text-lg font-semibold tracking-tight">{% trans "Check in" %}</h2>
+<div id="gym-presence" class="card stack-sm">
+  <h2 class="section-title">{% trans "Check in" %}</h2>
   {% if visit %}
-    <p class="text-muted">{% blocktrans with time=visit.checked_in_at|time:"H:i" %}You're in the gym since {{ time }}.{% endblocktrans %}</p>
+    <p class="body-text">{% blocktrans with time=visit.checked_in_at|time:"H:i" %}You're in the gym since {{ time }}.{% endblocktrans %}</p>
     <form method="post" action="{% url 'gym:check_out' %}" hx-post="{% url 'gym:check_out' %}" hx-target="#gym-presence" hx-swap="outerHTML">
       {% csrf_token %}
       <button class="btn btn-secondary w-full" type="submit">{% trans "Check out" %}</button>
     </form>
   {% else %}
-    <p class="text-muted">{% trans "Tap when you arrive, or scan the code at the door." %}</p>
+    <p class="body-text">{% trans "Tap when you arrive, or scan the code at the door." %}</p>
     <form method="post" action="{% url 'gym:check_in' %}" hx-post="{% url 'gym:check_in' %}" hx-target="#gym-presence" hx-swap="outerHTML">
       {% csrf_token %}
       <button class="btn btn-primary w-full" type="submit">{% trans "Check in" %}</button>

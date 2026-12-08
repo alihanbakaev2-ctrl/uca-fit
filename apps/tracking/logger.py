@@ -20,6 +20,8 @@ _WEIGHT = Decimal("0.01")
 
 
 def open_session(user) -> WorkoutSession | None:
+    """Return the in-progress session only. Finished workouts are never resumed."""
+
     return (
         WorkoutSession.objects.filter(user=user, ended_at__isnull=True)
         .select_related("template")
@@ -161,14 +163,7 @@ def add_exercise(session: WorkoutSession, exercise: Exercise) -> SessionSet:
     )
     if existing is not None:
         return existing
-    previous = _previous(session, exercise.pk)
-    return SessionSet.objects.create(
-        session=session,
-        exercise=exercise,
-        set_number=1,
-        reps=previous["reps"] if previous else 8,
-        weight_kg=Decimal(previous["weight"]) if previous else Decimal("0"),
-    )
+    return _empty_set(session, exercise.pk)
 
 
 def add_set(session: WorkoutSession, exercise_id: int) -> SessionSet:
@@ -189,10 +184,20 @@ def add_set(session: WorkoutSession, exercise_id: int) -> SessionSet:
         load_kind=latest.load_kind if latest else "",
         rpe=latest.rpe if latest else None,
         is_warmup=False,
+        completed_at=None,
     )
 
 
-def remove_set(row: SessionSet) -> None:
+def remove_set(row: SessionSet, *, force: bool = False) -> None:
+    if not force:
+        if row.completed_at is not None:
+            raise ValueError("completed")
+        siblings = SessionSet.objects.filter(
+            session_id=row.session_id,
+            exercise_id=row.exercise_id,
+        ).count()
+        if siblings <= 1:
+            raise ValueError("last")
     session_id = row.session_id
     exercise_id = row.exercise_id
     row.delete()
@@ -315,20 +320,10 @@ def _start_from_template(user, template: WorkoutTemplate) -> WorkoutSession:
         name=template.name,
         exercise_order=[row.exercise_id for row in rows],
     )
-    planned = []
-    for row in rows:
-        previous = _previous(session, row.exercise_id)
-        weight = Decimal(previous["weight"]) if previous else Decimal("0")
-        for number in range(1, row.target_sets + 1):
-            planned.append(
-                SessionSet(
-                    session=session,
-                    exercise_id=row.exercise_id,
-                    set_number=number,
-                    reps=row.target_reps,
-                    weight_kg=weight,
-                )
-            )
+    planned = [
+        _planned_empty_set(session, row.exercise_id, fallback_reps=row.target_reps)
+        for row in rows
+    ]
     SessionSet.objects.bulk_create(planned)
     return session
 
@@ -353,25 +348,67 @@ def _start_repeat(user) -> WorkoutSession:
         name=previous.name,
         exercise_order=order,
     )
-    copies = []
-    for exercise_id in order:
-        sets = previous.sets.filter(exercise_id=exercise_id).order_by(
-            "set_number", "id"
+    copies = [
+        _planned_empty_set(
+            session,
+            exercise_id,
+            fallback_reps=_template_target_reps(session, exercise_id),
         )
-        for row in sets:
-            copies.append(
-                SessionSet(
-                    session=session,
-                    exercise_id=exercise_id,
-                    set_number=row.set_number,
-                    reps=row.reps,
-                    weight_kg=row.weight_kg,
-                    rpe=row.rpe,
-                    is_warmup=row.is_warmup,
-                )
-            )
+        for exercise_id in order
+    ]
     SessionSet.objects.bulk_create(copies)
     return session
+
+
+def _empty_set(session: WorkoutSession, exercise_id: int) -> SessionSet:
+    planned = _planned_empty_set(
+        session,
+        exercise_id,
+        fallback_reps=_template_target_reps(session, exercise_id),
+    )
+    return SessionSet.objects.create(
+        session=planned.session,
+        exercise_id=planned.exercise_id,
+        set_number=planned.set_number,
+        reps=planned.reps,
+        weight_kg=planned.weight_kg,
+        completed_at=None,
+    )
+
+
+def _planned_empty_set(
+    session: WorkoutSession,
+    exercise_id: int,
+    *,
+    fallback_reps: int,
+) -> SessionSet:
+    previous = _previous(session, exercise_id)
+    if previous is not None:
+        weight = Decimal(previous["weight"])
+        reps = previous["reps"]
+    else:
+        weight = Decimal("0")
+        reps = fallback_reps
+    return SessionSet(
+        session=session,
+        exercise_id=exercise_id,
+        set_number=1,
+        reps=reps,
+        weight_kg=weight,
+        completed_at=None,
+    )
+
+
+def _template_target_reps(session: WorkoutSession, exercise_id: int) -> int:
+    if session.template_id:
+        row = (
+            session.template.template_exercises.filter(exercise_id=exercise_id)
+            .values_list("target_reps", flat=True)
+            .first()
+        )
+        if row is not None:
+            return int(row)
+    return 8
 
 
 def _template_from_session(session: WorkoutSession) -> WorkoutTemplate:

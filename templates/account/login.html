@@ -20,9 +20,6 @@
         {% element button type="submit" tags="prominent,login" %}{% trans "Sign In" %}{% endelement %}
       {% endslot %}
     {% endelement %}
-    {% element p %}
-      <a href="{% url 'account_reset_password' %}">{% trans "Forgot your password?" %}</a>
-    {% endelement %}
   {% endif %}
   {% if LOGIN_BY_CODE_ENABLED or PASSKEY_LOGIN_ENABLED %}
     {% element hr %}{% endelement %}

@@ -154,7 +154,11 @@ class DeleteSetView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         session = _require_open(request.user)
         row = get_object_or_404(SessionSet, pk=pk, session=session)
-        remove_set(row)
+        force = request.POST.get("force") == "1"
+        try:
+            remove_set(row, force=force)
+        except ValueError:
+            return JsonResponse({"ok": False}, status=400)
         session.refresh_from_db()
         return JsonResponse({"ok": True, "volume": str(session.total_volume_kg)})
 

@@ -1,11 +1,11 @@
 {% load i18n %}
-<div id="template-details" class="space-y-4">
-  <h1 class="text-2xl font-semibold tracking-tight">{{ workout.name }}</h1>
+<div id="template-details" class="stack">
+  <h1 class="page-title">{{ workout.name }}</h1>
   {% if saved %}
     <p class="text-sm font-semibold text-emerald-700 dark:text-emerald-300" role="status">{% trans "Saved" %}</p>
   {% endif %}
   <form
-    class="space-y-4"
+    class="stack"
     method="post"
     action="{% url 'workouts:edit' workout.pk %}"
     hx-post="{% url 'workouts:edit' workout.pk %}"

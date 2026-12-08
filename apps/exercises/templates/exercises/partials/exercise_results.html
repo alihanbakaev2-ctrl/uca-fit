@@ -4,8 +4,24 @@
     {% include "components/skeleton.html" %}
   </div>
   {% if exercises %}
-    {% if has_filters %}
-      <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{{ request.path }}?tab={{ library_tab }}">{% trans "Clear filters" %}</a>
+    {% if has_filters and active_group %}
+      <a
+        class="text-sm font-semibold text-primary-600 dark:text-primary-300"
+        href="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ active_group.value }}"
+        hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ active_group.value }}"
+        hx-target="#exercise-library"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+      >{% trans "Clear filters" %}</a>
+    {% elif has_filters %}
+      <a
+        class="text-sm font-semibold text-primary-600 dark:text-primary-300"
+        href="{% url 'exercises:index' %}?tab={{ library_tab }}"
+        hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
+        hx-target="#exercise-library"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+      >{% trans "Clear filters" %}</a>
     {% endif %}
     <div id="exercise-grid" class="exercise-cards">
       {% for exercise in exercises %}
@@ -18,7 +34,11 @@
       {% endif %}
     </div>
   {% else %}
-    {% if has_filters %}
+    {% if has_filters and active_group %}
+      {% trans "Clear filters" as clear_label %}
+      {% url 'exercises:index' as clear_base %}
+      {% include "components/empty_state.html" with title=empty_title body=empty_body icon="dumbbell" action_url=clear_base|add:"?tab="|add:library_tab|add:"&muscle="|add:active_group.value action_label=clear_label %}
+    {% elif has_filters %}
       {% trans "Clear filters" as clear_label %}
       {% include "components/empty_state.html" with title=empty_title body=empty_body icon="dumbbell" action_url=request.path|add:"?tab="|add:library_tab action_label=clear_label %}
     {% else %}

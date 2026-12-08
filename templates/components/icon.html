@@ -74,5 +74,49 @@
     <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
       <path d="M8 5.5v13l11-6.5z"/>
     </svg>
+  {% elif name == "chest" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 10c2-3 5-4 8-4s6 1 8 4"/>
+      <path d="M4 10v4c2 3 5 4 8 4s6-1 8-4v-4"/>
+      <path d="M12 6v12"/>
+    </svg>
+  {% elif name == "back" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 4v16"/>
+      <path d="M8 7c-2 2-3 4-3 6s1 4 3 6"/>
+      <path d="M16 7c2 2 3 4 3 6s-1 4-3 6"/>
+    </svg>
+  {% elif name == "shoulders" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 14c2-4 5-6 8-6s6 2 8 6"/>
+      <circle cx="7" cy="10" r="2"/>
+      <circle cx="17" cy="10" r="2"/>
+    </svg>
+  {% elif name == "biceps" or name == "triceps" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 18V9c0-2 1.5-3 3-3h1"/>
+      <path d="M10 12c2-3 5-3 7 0"/>
+      <path d="M17 12v6"/>
+    </svg>
+  {% elif name == "quads" or name == "hamstrings" or name == "glutes" or name == "calves" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M9 4v8l-2 8"/>
+      <path d="M15 4v8l2 8"/>
+      <path d="M9 12h6"/>
+    </svg>
+  {% elif name == "core" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="7" y="5" width="10" height="14" rx="3"/>
+      <path d="M9 10h6M9 14h6"/>
+    </svg>
+  {% elif name == "full_body" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="5" r="2"/>
+      <path d="M12 7v6M8 10h8M10 13l-2 6M14 13l2 6"/>
+    </svg>
+  {% elif name == "cardio" %}
+    <svg class="{{ icon_class }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 12h3l2-5 3 10 2-5h8"/>
+    </svg>
   {% endif %}
 {% endwith %}

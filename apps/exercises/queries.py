@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from django.db import Error as DatabaseError
 from django.db import connection
-from django.db.models import CharField, Q, QuerySet, TextField
+from django.db.models import CharField, Count, Q, QuerySet, TextField
 from django.db.models.lookups import PostgresOperatorLookup
 from django.http import QueryDict
+from django.utils.translation import gettext_lazy as _
 
-from core.choices import ExperienceLevel
 from exercises.models import (
     EquipmentType,
     Exercise,
@@ -31,16 +31,31 @@ TextField.register_lookup(TrigramSimilar)
 FILTER_FIELDS = {
     "muscle": "primary_muscle",
     "equipment": "equipment_type",
-    "difficulty": "difficulty",
-    "category": "category",
 }
 
 _ALLOWED = {
-    "muscle": set(Muscle.values),
+    "muscle": set(Muscle.values) | {"cardio"},
     "equipment": set(EquipmentType.values),
-    "difficulty": set(ExperienceLevel.values),
-    "category": set(ExerciseCategory.values),
 }
+
+# Landing tiles: value, English label, icon name.
+LIBRARY_GROUPS = (
+    ("chest", "Chest", "chest"),
+    ("back", "Back", "back"),
+    ("shoulders", "Shoulders", "shoulders"),
+    ("biceps", "Biceps", "biceps"),
+    ("triceps", "Triceps", "triceps"),
+    ("quadriceps", "Quads", "quads"),
+    ("hamstrings", "Hamstrings", "hamstrings"),
+    ("glutes", "Glutes", "glutes"),
+    ("calves", "Calves", "calves"),
+    ("core", "Core", "core"),
+    ("full_body", "Full body", "full_body"),
+    ("cardio", "Cardio", "cardio"),
+)
+
+_GROUP_LABELS = {value: _(label) for value, label, _icon in LIBRARY_GROUPS}
+_GROUP_ICONS = {value: icon for value, _label, icon in LIBRARY_GROUPS}
 
 
 def library_exercises(user, tab: str) -> QuerySet[Exercise]:
@@ -70,18 +85,69 @@ def visible_exercises(user) -> QuerySet[Exercise]:
 def apply_filters(
     queryset: QuerySet[Exercise], params: QueryDict
 ) -> QuerySet[Exercise]:
-    for key, field in FILTER_FIELDS.items():
-        allowed = _ALLOWED[key]
-        values = [value for value in params.getlist(key) if value in allowed]
-        if values:
-            queryset = queryset.filter(**{f"{field}__in": values})
+    muscles = [
+        value
+        for value in params.getlist("muscle")
+        if value in _ALLOWED["muscle"]
+    ]
+    if "cardio" in muscles:
+        queryset = queryset.filter(category=ExerciseCategory.CARDIO)
+    else:
+        real = [value for value in muscles if value in Muscle.values]
+        if real:
+            queryset = queryset.filter(primary_muscle__in=real)
+    equipment = [
+        value
+        for value in params.getlist("equipment")
+        if value in _ALLOWED["equipment"]
+    ]
+    if equipment:
+        queryset = queryset.filter(equipment_type__in=equipment)
     return queryset
 
 
 def has_active_filters(params: QueryDict) -> bool:
     if (params.get("q") or "").strip():
         return True
-    return any(params.getlist(key) for key in FILTER_FIELDS)
+    return bool(params.getlist("equipment"))
+
+
+def selected_group(params: QueryDict) -> dict | None:
+    """Active muscle/cardio group from ?muscle=, if any."""
+
+    muscle = params.get("muscle") or ""
+    if muscle not in _GROUP_LABELS:
+        return None
+    return {
+        "value": muscle,
+        "label": _GROUP_LABELS[muscle],
+        "icon": _GROUP_ICONS[muscle],
+    }
+
+
+def muscle_group_tiles(queryset: QuerySet[Exercise]) -> list[dict]:
+    """Landing tiles for groups that have at least one exercise."""
+
+    muscle_counts = dict(
+        queryset.values("primary_muscle")
+        .annotate(total=Count("id"))
+        .values_list("primary_muscle", "total")
+    )
+    cardio_count = queryset.filter(category=ExerciseCategory.CARDIO).count()
+    tiles = []
+    for value, label, icon in LIBRARY_GROUPS:
+        total = cardio_count if value == "cardio" else muscle_counts.get(value, 0)
+        if total <= 0:
+            continue
+        tiles.append(
+            {
+                "value": value,
+                "label": _(label),
+                "count": total,
+                "icon": icon,
+            }
+        )
+    return tiles
 
 
 def trigram_available() -> bool:

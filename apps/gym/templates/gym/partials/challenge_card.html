@@ -1,9 +1,9 @@
 {% load i18n %}
-<article id="challenge-{{ item.challenge.pk }}" class="card space-y-3">
+<article id="challenge-{{ item.challenge.pk }}" class="card stack-sm">
   <div>
     <h3 class="font-semibold">{{ item.challenge.title }}</h3>
-    <p class="text-muted">{{ item.challenge.get_metric_display }} · {{ item.challenge.start_date|date:"M j" }} – {{ item.challenge.end_date|date:"M j" }}</p>
-    {% if item.challenge.description %}<p class="text-muted mt-1">{{ item.challenge.description }}</p>{% endif %}
+    <p class="body-text">{{ item.challenge.get_metric_display }} · {{ item.challenge.start_date|date:"M j" }} – {{ item.challenge.end_date|date:"M j" }}</p>
+    {% if item.challenge.description %}<p class="body-text mt-1">{{ item.challenge.description }}</p>{% endif %}
   </div>
   {% if item.entry %}
     <p class="text-sm font-semibold tabular-nums">{{ item.entry.progress }} / {{ item.challenge.target_value }}</p>
@@ -11,10 +11,10 @@
       <div class="bar-fill" style="width: {{ item.percent }}%"></div>
     </div>
     {% if not item.entry.show_on_leaderboard %}
-      <p class="text-muted">{% trans "Your name stays off the leaderboard." %}</p>
+      <p class="body-text">{% trans "Your name stays off the leaderboard." %}</p>
     {% endif %}
   {% else %}
-    <form class="space-y-3" method="post" action="{% url 'gym:challenge_join' item.challenge.pk %}" hx-post="{% url 'gym:challenge_join' item.challenge.pk %}" hx-target="#challenge-{{ item.challenge.pk }}" hx-swap="outerHTML">
+    <form class="stack-sm" method="post" action="{% url 'gym:challenge_join' item.challenge.pk %}" hx-post="{% url 'gym:challenge_join' item.challenge.pk %}" hx-target="#challenge-{{ item.challenge.pk }}" hx-swap="outerHTML">
       {% csrf_token %}
       <label class="block text-sm font-semibold" for="display-name-{{ item.challenge.pk }}">{% trans "Display name" %}</label>
       <input class="input" id="display-name-{{ item.challenge.pk }}" name="display_name" maxlength="80" value="{% if item.form %}{{ item.form.display_name.value|default_if_none:'' }}{% endif %}">
@@ -34,7 +34,7 @@
         <span class="tabular-nums">{{ row.progress }}</span>
       </p>
     {% empty %}
-      <p class="text-muted">{% trans "No one has opted in yet." %}</p>
+      <p class="body-text">{% trans "No one has opted in yet." %}</p>
     {% endfor %}
   </div>
 </article>

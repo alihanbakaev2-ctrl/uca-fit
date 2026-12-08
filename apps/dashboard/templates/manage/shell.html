@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block title %}{% block manage_title %}{% trans "Manage" %}{% endblock %} · UCA Fit{% endblock %}
 {% block main %}
-  <div class="space-y-4">
+  <div class="stack">
     {% include "manage/nav.html" %}
     {% block manage_main %}{% endblock %}
   </div>

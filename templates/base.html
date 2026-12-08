@@ -44,7 +44,7 @@
     {% block extra_head %}{% endblock %}
   </head>
   <body class="bg-slate-200 text-slate-900 antialiased dark:bg-black dark:text-slate-100" x-data hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-accent-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ink">{% trans "Skip to content" %}</a>
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-primary-500 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">{% trans "Skip to content" %}</a>
     <div class="mx-auto flex min-h-dvh w-full max-w-lg flex-col bg-slate-100 dark:bg-ink">
       {% block site_header %}
         {% include "partials/header.html" %}

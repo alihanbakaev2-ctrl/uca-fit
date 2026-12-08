@@ -16,7 +16,7 @@
       </form>
     {% endif %}
   {% empty %}
-    <p class="text-muted">{% trans "You have no workouts yet." %}</p>
+    <p class="body-text">{% trans "You have no workouts yet." %}</p>
     <a class="btn btn-secondary w-full" href="{% url 'workouts:index' %}">{% trans "Open workouts" %}</a>
   {% endfor %}
 </div>

@@ -27,6 +27,7 @@
   --color-ink: #070b14;
   --color-panel: #141c2f;
   --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 1.25rem;
 }
 
 @layer base {
@@ -49,12 +50,32 @@
 }
 
 @layer components {
+  .page-title {
+    @apply text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50;
+  }
+
+  .section-title {
+    @apply text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50;
+  }
+
+  .body-text {
+    @apply text-sm leading-6 text-slate-600 dark:text-slate-400;
+  }
+
+  .stack {
+    @apply space-y-5;
+  }
+
+  .stack-sm {
+    @apply space-y-3;
+  }
+
   .btn {
-    @apply inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500;
+    @apply inline-flex min-h-12 touch-manipulation items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
   }
 
   .btn-primary {
-    @apply bg-primary-500 text-white hover:bg-primary-600;
+    @apply bg-accent-500 text-white hover:bg-accent-600;
   }
 
   .btn-secondary {
@@ -62,7 +83,7 @@
   }
 
   .card {
-    @apply rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-panel;
+    @apply rounded-[var(--radius-card)] border border-slate-200/80 bg-white p-5 shadow-none dark:border-white/10 dark:bg-panel;
   }
 
   .text-muted {
@@ -70,19 +91,39 @@
   }
 
   .text-muted a {
-    @apply font-semibold text-accent-600 underline-offset-2 hover:underline dark:text-accent-400;
+    @apply font-semibold text-primary-600 underline-offset-2 hover:underline dark:text-primary-300;
   }
 
   .input {
     @apply min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 dark:border-white/15 dark:bg-ink dark:text-slate-100;
   }
 
+  .logger-input {
+    @apply min-h-14 w-full rounded-2xl border border-slate-300 bg-transparent text-center text-lg font-semibold outline-none dark:border-white/15;
+  }
+
+  .logger-stepper {
+    @apply flex overflow-hidden rounded-2xl border border-slate-300 dark:border-white/15;
+  }
+
+  .logger-stepper button {
+    @apply min-h-14 min-w-12 text-xl text-slate-600 dark:text-slate-300;
+  }
+
+  .logger-set {
+    @apply space-y-3 rounded-[var(--radius-card)] border border-slate-200 p-4 dark:border-white/10;
+  }
+
+  .logger-set-done {
+    @apply border-primary-500/30 bg-primary-500/5 opacity-70;
+  }
+
   .nav-link {
-    @apply flex min-h-14 touch-manipulation flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400;
+    @apply flex min-h-14 touch-manipulation flex-col items-center justify-center gap-1 px-1 text-[11px] font-medium text-slate-500 dark:text-slate-400;
   }
 
   .nav-link-active {
-    @apply text-accent-600 dark:text-accent-400;
+    @apply text-primary-600 dark:text-primary-300;
   }
 
   .message {
@@ -124,7 +165,7 @@
   .auth-form input[type="checkbox"] {
     width: 1.15rem;
     height: 1.15rem;
-    accent-color: #ff7a1a;
+    accent-color: #0b3d91;
   }
 
   .auth-form p:has(input[type="checkbox"]) {
@@ -142,23 +183,23 @@
   }
 
   .auth-form .helptext a {
-    @apply font-semibold text-accent-600 underline-offset-2 hover:underline dark:text-accent-400;
+    @apply font-semibold text-primary-600 underline-offset-2 hover:underline dark:text-primary-300;
   }
 
   .choice-card {
-    @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold shadow-sm dark:border-white/10 dark:bg-panel;
+    @apply flex min-h-14 cursor-pointer items-center gap-3 rounded-[var(--radius-card)] border border-slate-200 bg-white px-4 py-3 text-left text-sm font-semibold dark:border-white/10 dark:bg-panel;
   }
 
   .choice-card:has(:checked) {
-    @apply border-accent-500 ring-2 ring-accent-500/40;
+    @apply border-primary-500 ring-2 ring-primary-500/30;
   }
 
   .chip {
-    @apply inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold whitespace-nowrap text-slate-700 dark:border-white/10 dark:bg-panel dark:text-slate-100;
+    @apply inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-slate-200 bg-white px-3 text-sm font-semibold whitespace-nowrap text-slate-700 dark:border-white/10 dark:bg-panel dark:text-slate-100;
   }
 
   .chip:has(:checked) {
-    @apply border-accent-500 bg-accent-500 text-white;
+    @apply border-primary-500 bg-primary-500 text-white;
   }
 
   .chip input {
@@ -168,16 +209,17 @@
   .exercise-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+    gap: 1rem;
   }
 
   .is-list .exercise-cards {
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
   }
 
   .exercise-card {
-    @apply relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm dark:border-white/10 dark:bg-panel;
+    @apply relative overflow-hidden rounded-[var(--radius-card)] border border-slate-200/80 bg-white dark:border-white/10 dark:bg-panel;
   }
 
   .exercise-link {
@@ -210,7 +252,7 @@
   }
 
   .segment {
-    @apply inline-flex min-h-10 flex-1 items-center justify-center rounded-full px-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-300;
+    @apply inline-flex min-h-11 flex-1 items-center justify-center rounded-full px-2 text-center text-xs font-semibold text-slate-600 dark:text-slate-300;
   }
 
   .segment[aria-selected="true"] {
@@ -230,7 +272,7 @@
   }
 
   .day-today {
-    @apply ring-2 ring-accent-500;
+    @apply ring-2 ring-primary-500;
   }
 
   .sortable-ghost {
@@ -269,7 +311,7 @@
   }
 
   .heat-4 {
-    background: #ff7a1a;
+    background: #031533;
   }
 
   .heat-pad {
@@ -281,7 +323,11 @@
   }
 
   .bar-fill {
-    @apply h-full rounded-full bg-accent-500;
+    @apply h-full rounded-full bg-primary-500;
+  }
+
+  .rest-timer-display {
+    @apply text-6xl font-semibold tabular-nums tracking-tight text-slate-900 dark:text-slate-50;
   }
 
   .confetti-piece {

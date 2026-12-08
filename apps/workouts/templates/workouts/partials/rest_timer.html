@@ -1,7 +1,7 @@
 {% load i18n %}
-<div class="space-y-4 text-center">
-  <p class="text-5xl font-semibold tabular-nums" x-text="$store.workout.restLabel">0:00</p>
-  <div class="grid grid-cols-3 gap-2">
+<div class="stack text-center">
+  <p class="rest-timer-display" x-text="$store.workout.restLabel">0:00</p>
+  <div class="grid grid-cols-3 gap-3">
     <button type="button" class="btn btn-secondary" @click="$store.workout.adjustRest(-15)">−15s</button>
     <button type="button" class="btn btn-secondary" @click="$store.workout.skipRest()">{% trans "Skip" %}</button>
     <button type="button" class="btn btn-secondary" @click="$store.workout.adjustRest(15)">+15s</button>

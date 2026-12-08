@@ -1,12 +1,12 @@
 <section class="card">
   {% if eyebrow %}
-    <p class="text-xs font-semibold uppercase tracking-wider text-accent-500">{{ eyebrow }}</p>
+    <p class="text-xs font-semibold uppercase tracking-wider text-primary-500">{{ eyebrow }}</p>
   {% endif %}
   {% if title %}
     <h2 class="{% if eyebrow %}mt-1{% endif %} text-lg font-semibold tracking-tight">{{ title }}</h2>
   {% endif %}
   {% if body %}
-    <p class="text-muted mt-2">{{ body }}</p>
+    <p class="body-text mt-2">{{ body }}</p>
   {% endif %}
   {% if action_url and action_label %}
     <a href="{{ action_url }}" class="btn mt-4 w-full {% if action_style == 'secondary' %}btn-secondary{% else %}btn-primary{% endif %}">{{ action_label }}</a>

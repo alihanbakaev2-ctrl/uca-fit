@@ -2,14 +2,14 @@
 {% load i18n %}
 {% block title %}{% block head_title %}{% endblock head_title %} · UCA Fit{% endblock title %}
 {% block main %}
-  <div class="space-y-4">
+  <div class="stack">
     {% block body %}
       {% if user.is_authenticated %}
         <nav class="flex flex-wrap gap-x-4 gap-y-2 text-sm font-semibold" aria-label="{% trans 'Account' %}">
-          <a class="text-accent-500" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
-          <a class="text-accent-500" href="{% url 'account_email' %}">{% trans "Manage email" %}</a>
-          <a class="text-accent-500" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
-          <a class="text-accent-500" href="{% url 'account_logout' %}">{% trans "Sign out" %}</a>
+          <a class="text-primary-500" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
+          <a class="text-primary-500" href="{% url 'account_email' %}">{% trans "Manage email" %}</a>
+          <a class="text-primary-500" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
+          <a class="text-primary-500" href="{% url 'account_logout' %}">{% trans "Sign out" %}</a>
         </nav>
       {% endif %}
       <section class="card space-y-2">

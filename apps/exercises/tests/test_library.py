@@ -1,4 +1,4 @@
-"""Exercise library filters, search, and custom-exercise visibility."""
+"""Exercise library groups, search, and custom-exercise visibility."""
 
 from __future__ import annotations
 
@@ -50,7 +50,36 @@ def _sign_in(client, email: str = "member@uca.edu") -> User:
 
 
 @pytest.mark.django_db
-def test_filters_and_search_narrow_the_catalog(client):
+def test_landing_shows_muscle_tiles_with_counts(client):
+    _sign_in(client)
+    _exercise()
+    _exercise(name="Incline Press", primary_muscle=Muscle.CHEST)
+    _exercise(name="Cable Row", primary_muscle=Muscle.BACK, equipment_type="machine")
+    _exercise(
+        name="Treadmill",
+        primary_muscle=Muscle.FULL_BODY,
+        equipment_type="cardio",
+        category=ExerciseCategory.CARDIO,
+    )
+
+    landing = client.get(reverse("exercises:index"))
+    assert landing.status_code == 200
+    body = landing.content
+    assert b"Chest" in body
+    assert b"2 exercises" in body
+    assert b"Back" in body
+    assert b"1 exercise" in body
+    assert b"Cardio" in body
+    assert b"Biceps" not in body
+    assert b"Barbell Bench Press" not in body
+    assert b'href="' in body
+    assert b"muscle=chest" in body
+    assert b'hx-push-url="true"' in body
+    assert b'aria-label="Create custom exercise"' in body
+
+
+@pytest.mark.django_db
+def test_muscle_group_lists_only_that_group_with_equipment_chips(client):
     _sign_in(client)
     bench = _exercise()
     squat = _exercise(
@@ -59,47 +88,44 @@ def test_filters_and_search_narrow_the_catalog(client):
         primary_muscle=Muscle.QUADRICEPS,
         equipment_type="barbell",
         difficulty=ExperienceLevel.INTERMEDIATE,
-        category=ExerciseCategory.STRENGTH,
     )
     row = _exercise(
         name="Cable Row",
         primary_muscle=Muscle.BACK,
         equipment_type="machine",
-        difficulty=ExperienceLevel.ADVANCED,
-        category=ExerciseCategory.STRENGTH,
     )
 
     muscle = client.get(reverse("exercises:index"), {"muscle": "quadriceps"})
     assert muscle.status_code == 200
+    assert b"Quads" in muscle.content
     assert squat.name.encode() in muscle.content
     assert bench.name.encode() not in muscle.content
     assert row.name.encode() not in muscle.content
+    assert b'value="barbell"' in muscle.content
+    assert b'name="category"' not in muscle.content
+    assert b'name="difficulty"' not in muscle.content
+    assert b"aria-hidden" in muscle.content
+    assert b"Exercises" in muscle.content
 
     combined = client.get(
         reverse("exercises:index"),
-        {
-            "muscle": "quadriceps",
-            "equipment": "barbell",
-            "difficulty": "intermediate",
-            "category": "strength",
-            "q": "squat",
-        },
+        {"muscle": "quadriceps", "equipment": "barbell", "q": "squat"},
     )
     assert squat.name.encode() in combined.content
     assert bench.name.encode() not in combined.content
-    assert b'value="quadriceps"' in combined.content
+    assert b'value="barbell"' in combined.content
     assert b"checked" in combined.content
-    assert b'value="squat"' in combined.content
     assert b'hx-trigger="keyup changed delay:300ms"' in combined.content
     assert b'hx-push-url="true"' in combined.content
 
     by_description = client.get(reverse("exercises:index"), {"q": "SCAPULA"})
     assert squat.name.encode() in by_description.content
     assert bench.name.encode() not in by_description.content
+    assert b"2 exercises" not in by_description.content
 
     partial = client.get(
         reverse("exercises:index"),
-        {"equipment": "machine"},
+        {"muscle": "back", "equipment": "machine"},
         headers={"HX-Request": "true", "HX-Target": "exercise-results"},
     )
     assert partial.status_code == 200
@@ -107,6 +133,19 @@ def test_filters_and_search_narrow_the_catalog(client):
     assert bench.name.encode() not in partial.content
     assert b'id="bottom-nav"' not in partial.content
     assert b'id="results-skeleton"' in partial.content
+
+
+@pytest.mark.django_db
+def test_global_search_replaces_tiles(client):
+    _sign_in(client)
+    bench = _exercise()
+    _exercise(name="Cable Row", primary_muscle=Muscle.BACK, equipment_type="machine")
+
+    searched = client.get(reverse("exercises:index"), {"q": "bench"})
+    assert searched.status_code == 200
+    assert bench.name.encode() in searched.content
+    assert b"2 exercises" not in searched.content
+    assert b"Cable Row" not in searched.content
 
 
 @pytest.mark.django_db
@@ -165,14 +204,14 @@ def test_load_more_returns_the_next_page(client):
     for number in range(1, PAGE_SIZE + 2):
         _exercise(name=f"Move {number:02d}")
 
-    first = client.get(reverse("exercises:index"))
+    first = client.get(reverse("exercises:index"), {"muscle": "chest"})
     assert b"Move 01" in first.content
     assert b"Move 13" not in first.content
     assert b"Load more" in first.content
 
     more = client.get(
         reverse("exercises:index"),
-        {"page": 2},
+        {"muscle": "chest", "page": 2},
         headers={"HX-Request": "true", "HX-Target": "exercise-more"},
     )
     assert more.status_code == 200

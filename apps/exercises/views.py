@@ -13,12 +13,10 @@ from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import CreateView, TemplateView
 
-from core.choices import ExperienceLevel
 from core.mixins import HtmxTemplateMixin, NavMixin
 from exercises.forms import ExerciseForm
 from exercises.models import (
     Exercise,
-    ExerciseCategory,
     ExerciseStatus,
     FavoriteExercise,
     Muscle,
@@ -31,30 +29,18 @@ from exercises.progress import (
     text_items,
 )
 from exercises.queries import (
-    FILTER_FIELDS,
     apply_filters,
     apply_search,
     has_active_filters,
     library_exercises,
+    muscle_group_tiles,
+    selected_group,
     visible_exercises,
 )
 from gym.loading import equipment_filter_choices
 from workouts.models import TemplateExercise, WorkoutTemplate
 
 PAGE_SIZE = 12
-
-_FILTER_LABELS = {
-    "muscle": _("Muscle group"),
-    "equipment": _("Equipment"),
-    "difficulty": _("Difficulty"),
-    "category": _("Category"),
-}
-
-_FILTER_CHOICES = {
-    "muscle": Muscle.choices,
-    "difficulty": ExperienceLevel.choices,
-    "category": ExerciseCategory.choices,
-}
 
 
 def _favorite_flag(user):
@@ -70,32 +56,35 @@ def _page_url(request: HttpRequest, page_number: int) -> str:
     return request.path
 
 
-def _filter_groups(request: HttpRequest) -> list[dict]:
-    groups = []
-    for key in FILTER_FIELDS:
-        choices = (
-            equipment_filter_choices() if key == "equipment" else _FILTER_CHOICES[key]
-        )
-        groups.append(
-            {
-                "key": key,
-                "label": _FILTER_LABELS[key],
-                "choices": choices,
-                "selected": request.GET.getlist(key),
-            }
-        )
-    return groups
+def _equipment_chips(request: HttpRequest) -> list[dict]:
+    selected = request.GET.getlist("equipment")
+    return [
+        {
+            "key": "equipment",
+            "label": _("Equipment"),
+            "choices": equipment_filter_choices(),
+            "selected": selected,
+        }
+    ]
 
 
 def _list_context(request: HttpRequest, queryset, *, filter_catalog: bool) -> dict:
+    query = (request.GET.get("q") or "").strip()
+    group = selected_group(request.GET) if filter_catalog else None
+    show_landing = filter_catalog and group is None and not query
     if filter_catalog:
-        queryset = apply_search(
-            apply_filters(queryset, request.GET),
-            request.GET.get("q", ""),
-        )
-    queryset = queryset.annotate(is_favorite=_favorite_flag(request.user))
-    paginator = Paginator(queryset, PAGE_SIZE)
+        if show_landing:
+            filtered = queryset
+        else:
+            filtered = apply_search(apply_filters(queryset, request.GET), query)
+    else:
+        filtered = queryset
+    annotated = filtered.annotate(is_favorite=_favorite_flag(request.user))
+    paginator = Paginator(annotated, PAGE_SIZE)
     page = paginator.get_page(request.GET.get("page") or 1)
+    library_tab = (
+        request.GET.get("tab") if request.GET.get("tab") == "mine" else "gym"
+    )
     return {
         "exercises": page.object_list,
         "page_obj": page,
@@ -103,11 +92,15 @@ def _list_context(request: HttpRequest, queryset, *, filter_catalog: bool) -> di
             _page_url(request, page.next_page_number()) if page.has_next() else ""
         ),
         "query": request.GET.get("q", ""),
-        "filter_groups": _filter_groups(request) if filter_catalog else [],
+        "filter_groups": _equipment_chips(request) if group is not None else [],
         "has_filters": has_active_filters(request.GET) if filter_catalog else False,
-        "library_tab": (
-            request.GET.get("tab") if request.GET.get("tab") == "mine" else "gym"
+        "library_tab": library_tab,
+        "muscle_groups": (
+            muscle_group_tiles(queryset) if show_landing else []
         ),
+        "active_group": group,
+        "show_landing": show_landing,
+        "show_results": not show_landing,
     }
 
 
@@ -155,7 +148,7 @@ class ExerciseIndexView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, Templat
                 filter_catalog=self.filter_catalog,
             )
         )
-        filtered = context["has_filters"]
+        filtered = context["has_filters"] or context.get("active_group") is not None
         context["empty_title"] = (
             self.empty_filtered_title if filtered else self.empty_title
         )

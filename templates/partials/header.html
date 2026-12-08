@@ -1,7 +1,7 @@
 {% load i18n %}
 <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-slate-100/90 px-4 backdrop-blur dark:border-white/10 dark:bg-ink/90 pt-[env(safe-area-inset-top)]">
   <div class="flex h-14 items-center justify-between">
-    <a href="{% url 'core:home' %}" class="flex items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500">
+    <a href="{% url 'core:home' %}" class="flex items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500">
       <span class="grid h-9 w-9 place-items-center rounded-xl bg-primary-500 text-white">
         {% include "components/icon.html" with name="dumbbell" icon_class="h-5 w-5" %}
       </span>
@@ -11,7 +11,7 @@
       type="button"
       id="theme-toggle"
       onclick="window.ucaFitToggleTheme()"
-      class="grid h-11 w-11 place-items-center rounded-2xl text-slate-700 hover:bg-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-500 dark:text-slate-100 dark:hover:bg-white/10"
+      class="grid h-12 w-12 place-items-center rounded-2xl text-slate-700 hover:bg-slate-200/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500 dark:text-slate-100 dark:hover:bg-white/10"
       aria-pressed="true"
       aria-label="{% trans 'Toggle color theme' %}"
     >

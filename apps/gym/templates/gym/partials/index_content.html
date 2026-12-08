@@ -1,9 +1,6 @@
 {% load i18n %}
-<div class="space-y-4">
-  <header>
-    <p class="text-xs font-semibold uppercase tracking-wider text-accent-500">{% trans "Campus gyms" %}</p>
-    <h1 class="mt-1 text-2xl font-semibold tracking-tight">{% trans "Gym" %}</h1>
-  </header>
+<div class="stack">
+  <h1 class="page-title">{% trans "Gym" %}</h1>
 
   {% if show_rules_banner %}
     {% include "gym/partials/rules_banner.html" %}
@@ -11,10 +8,10 @@
 
   {% include "gym/partials/presence.html" %}
 
-  <section class="card space-y-2">
+  <section class="card stack-sm">
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold tracking-tight">{% trans "Equipment" %}</h2>
-      <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'gym:equipment' %}">{% trans "What's in our gym" %}</a>
+      <h2 class="section-title">{% trans "Equipment" %}</h2>
+      <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'gym:equipment' %}">{% trans "What's in our gym" %}</a>
     </div>
     {% for item in equipment %}
       <p class="text-sm">
@@ -23,25 +20,25 @@
         {% if not item.is_available %}· {% trans "Unavailable" %}{% endif %}
       </p>
     {% empty %}
-      <p class="text-muted">{% trans "Equipment has not been listed." %}</p>
+      <p class="body-text">{% trans "Equipment has not been listed." %}</p>
     {% endfor %}
   </section>
 
-  <section class="card space-y-2">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Plates" %}</h2>
+  <section class="card stack-sm">
+    <h2 class="section-title">{% trans "Plates" %}</h2>
     {% for plate in plates %}
       <p class="text-sm">{{ plate.weight_kg }} kg · × {{ plate.count }}</p>
     {% empty %}
-      <p class="text-muted">{% trans "No plates listed." %}</p>
+      <p class="body-text">{% trans "No plates listed." %}</p>
     {% endfor %}
   </section>
 
-  <section class="space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Challenges" %}</h2>
+  <section class="stack">
+    <h2 class="section-title">{% trans "Challenges" %}</h2>
     {% for item in challenges %}
       {% include "gym/partials/challenge_card.html" %}
     {% empty %}
-      <p class="text-muted">{% trans "No active challenges." %}</p>
+      <p class="body-text">{% trans "No active challenges." %}</p>
     {% endfor %}
   </section>
 </div>

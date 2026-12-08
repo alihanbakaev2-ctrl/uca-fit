@@ -1,12 +1,12 @@
 {% load i18n %}
-<div class="space-y-4">
+<div class="stack">
   <div>
     <div class="flex gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ progress }}">
       {% for marker in "12345" %}
         <span class="h-1.5 flex-1 rounded-full {% if forloop.counter <= progress %}bg-accent-500{% else %}bg-slate-300 dark:bg-white/15{% endif %}"></span>
       {% endfor %}
     </div>
-    <p class="text-muted mt-3">
+    <p class="body-text mt-3">
       {% if step < 6 %}
         {% blocktrans with current=progress %}Step {{ current }} of 5{% endblocktrans %}
       {% else %}
@@ -16,16 +16,16 @@
   </div>
 
   {% if step == 6 %}
-    <section class="space-y-4">
-      <h1 class="text-2xl font-semibold tracking-tight">{% trans "Your program" %}</h1>
+    <section class="stack">
+      <h1 class="page-title">{% trans "Your program" %}</h1>
       {% if program %}
         <article class="card space-y-2">
-          <h2 class="text-lg font-semibold tracking-tight">{{ program.name }}</h2>
-          {% if program.description %}<p class="text-muted">{{ program.description }}</p>{% endif %}
+          <h2 class="section-title">{{ program.name }}</h2>
+          {% if program.description %}<p class="body-text">{{ program.description }}</p>{% endif %}
           <p class="text-sm font-semibold">
             {{ program.get_level_display }} · {{ program.get_goal_display }}
           </p>
-          <p class="text-muted">
+          <p class="body-text">
             {% blocktrans with weeks=program.weeks days=program.days_per_week %}{{ weeks }} weeks · {{ days }} days a week{% endblocktrans %}
           </p>
         </article>
@@ -34,7 +34,7 @@
           <button class="btn btn-primary w-full" type="submit">{% trans "Start this program" %}</button>
         </form>
       {% else %}
-        <p class="text-muted">{% trans "No official program is published yet. You can start training from the workout tab." %}</p>
+        <p class="body-text">{% trans "No official program is published yet. You can start training from the workout tab." %}</p>
         <form method="post" action="{% url 'accounts:onboarding_start' %}">
           {% csrf_token %}
           <button class="btn btn-primary w-full" type="submit">{% trans "Continue" %}</button>
@@ -43,7 +43,7 @@
     </section>
   {% else %}
     <form
-      class="auth-form space-y-4"
+      class="auth-form stack"
       method="post"
       action="{% url 'accounts:onboarding_step' step=step %}"
       hx-post="{% url 'accounts:onboarding_step' step=step %}"
@@ -52,7 +52,7 @@
     >
       {% csrf_token %}
       {% if step == 1 %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "About you" %}</h1>
+        <h1 class="page-title">{% trans "About you" %}</h1>
         <p>
           <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }}</label>
           {{ form.full_name.errors }}
@@ -64,7 +64,7 @@
           {{ form.faculty }}
         </p>
       {% elif step == 2 %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "What is your goal?" %}</h1>
+        <h1 class="page-title">{% trans "What is your goal?" %}</h1>
         {{ form.goal.errors }}
         <div class="grid gap-2">
           {% for card in goal_cards %}
@@ -76,7 +76,7 @@
           {% endfor %}
         </div>
       {% elif step == 3 %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "How long have you trained?" %}</h1>
+        <h1 class="page-title">{% trans "How long have you trained?" %}</h1>
         {{ form.experience.errors }}
         <div class="grid gap-2">
           {% for card in experience_cards %}
@@ -88,7 +88,7 @@
           {% endfor %}
         </div>
       {% elif step == 4 %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Your week" %}</h1>
+        <h1 class="page-title">{% trans "Your week" %}</h1>
         <fieldset class="space-y-2">
           <legend class="text-sm font-semibold">{{ form.days_per_week.label }}</legend>
           {{ form.days_per_week.errors }}
@@ -114,8 +114,8 @@
           </div>
         </fieldset>
       {% elif step == 5 %}
-        <h1 class="text-2xl font-semibold tracking-tight">{% trans "Body stats" %}</h1>
-        <p class="text-muted">{% trans "Optional. You can add these later from your profile." %}</p>
+        <h1 class="page-title">{% trans "Body stats" %}</h1>
+        <p class="body-text">{% trans "Optional. You can add these later from your profile." %}</p>
         <p>
           <label for="{{ form.height_cm.id_for_label }}">{{ form.height_cm.label }}</label>
           {{ form.height_cm.errors }}

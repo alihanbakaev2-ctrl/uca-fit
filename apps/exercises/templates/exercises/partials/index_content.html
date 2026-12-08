@@ -1,16 +1,22 @@
 {% load i18n %}
 <div
   id="exercise-library"
-  class="space-y-4"
+  class="stack"
   x-data="{ layout: 'grid', saveLayout(value) { try { localStorage.setItem('uca-exercise-layout', value) } catch (error) {} } }"
   x-init="layout = localStorage.getItem('uca-exercise-layout') === 'list' ? 'list' : 'grid'"
   :class="layout === 'list' ? 'is-list' : 'is-grid'"
 >
   <div class="flex items-center justify-between gap-3">
-    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Exercises" %}</h1>
-    <a class="btn btn-secondary" href="{% url 'exercises:favorites' %}">{% trans "Favorites" %}</a>
+    <h1 class="page-title">{% trans "Exercises" %}</h1>
+    <div class="flex items-center gap-2">
+      <a class="btn btn-secondary" href="{% url 'exercises:favorites' %}">{% trans "Favorites" %}</a>
+      <a
+        class="btn btn-primary grid h-12 w-12 shrink-0 place-items-center p-0 text-xl leading-none"
+        href="{% url 'exercises:create' %}"
+        aria-label="{% trans 'Create custom exercise' %}"
+      >+</a>
+    </div>
   </div>
-  <a class="btn btn-primary w-full" href="{% url 'exercises:create' %}">{% trans "Create custom exercise" %}</a>
   <div class="segment-bar" role="tablist" aria-label="{% trans 'Exercises' %}">
     <a
       class="segment"
@@ -33,19 +39,32 @@
       aria-selected="{% if library_tab == 'mine' %}true{% else %}false{% endif %}"
     >{% trans "My exercises" %}</a>
   </div>
+
+  {% if active_group %}
+    <a
+      class="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 dark:text-primary-300"
+      href="{% url 'exercises:index' %}?tab={{ library_tab }}"
+      hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
+      hx-target="#exercise-library"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+    >
+      <span aria-hidden="true">←</span>
+      {% trans "Exercises" %}
+    </a>
+    <h2 class="section-title">{{ active_group.label }}</h2>
+  {% endif %}
+
   <form
     id="exercise-filters"
     method="get"
     action="{% url 'exercises:index' %}"
-    hx-get="{% url 'exercises:index' %}"
-    hx-trigger="change from:.chip-input"
-    hx-target="#exercise-results"
-    hx-swap="outerHTML"
-    hx-push-url="true"
-    hx-indicator="#results-skeleton"
-    class="space-y-4"
+    class="stack-sm"
   >
     <input type="hidden" name="tab" value="{{ library_tab }}" class="chip-input">
+    {% if active_group %}
+      <input type="hidden" name="muscle" value="{{ active_group.value }}" class="chip-input">
+    {% endif %}
     <label class="sr-only" for="exercise-search">{% trans "Search exercises" %}</label>
     <input
       id="exercise-search"
@@ -53,21 +72,19 @@
       type="search"
       name="q"
       value="{{ query }}"
-      placeholder="{% trans 'Search exercises' %}"
+      placeholder="{% if active_group %}{% blocktrans with group=active_group.label %}Search {{ group }}{% endblocktrans %}{% else %}{% trans 'Search exercises' %}{% endif %}"
       autocomplete="off"
       hx-get="{% url 'exercises:index' %}"
       hx-trigger="keyup changed delay:300ms"
-      hx-target="#exercise-results"
+      hx-target="#exercise-library"
       hx-swap="outerHTML"
       hx-push-url="true"
       hx-include=".chip-input"
       hx-indicator="#results-skeleton"
     >
-    <h2 class="text-sm font-semibold tracking-tight">{% trans "Filters" %}</h2>
-    {% for group in filter_groups %}
-      <div class="space-y-2">
-        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ group.label }}</p>
-        <div class="flex gap-2 overflow-x-auto pb-1">
+    {% if active_group and filter_groups %}
+      {% for group in filter_groups %}
+        <div class="flex gap-2 overflow-x-auto pb-1" hx-get="{% url 'exercises:index' %}" hx-trigger="change from:.chip-input" hx-target="#exercise-library" hx-swap="outerHTML" hx-push-url="true" hx-include="#exercise-filters" hx-indicator="#results-skeleton">
           {% for value, label in group.choices %}
             <label class="chip">
               <input class="chip-input" type="checkbox" name="{{ group.key }}" value="{{ value }}" {% if value in group.selected %}checked{% endif %}>
@@ -75,9 +92,39 @@
             </label>
           {% endfor %}
         </div>
-      </div>
-    {% endfor %}
+      {% endfor %}
+    {% endif %}
   </form>
-  {% include "exercises/partials/layout_toggle.html" %}
-  {% include "exercises/partials/exercise_results.html" %}
+
+  {% if show_landing %}
+    {% if muscle_groups %}
+      <div class="grid grid-cols-2 gap-4">
+        {% for group in muscle_groups %}
+          <a
+            class="card flex min-h-28 flex-col justify-between gap-3 transition active:scale-[0.99]"
+            href="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
+            hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
+            hx-target="#exercise-library"
+            hx-swap="outerHTML"
+            hx-push-url="true"
+          >
+            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-primary-500/10 text-primary-600 dark:text-primary-100">
+              {% include "components/icon.html" with name=group.icon icon_class="h-6 w-6" %}
+            </span>
+            <span>
+              <span class="block section-title">{{ group.label }}</span>
+              <span class="body-text">
+                {% blocktrans count counter=group.count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
+              </span>
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      {% include "components/empty_state.html" with title=empty_title body=empty_body icon="dumbbell" %}
+    {% endif %}
+  {% else %}
+    {% include "exercises/partials/layout_toggle.html" %}
+    {% include "exercises/partials/exercise_results.html" %}
+  {% endif %}
 </div>

@@ -1,8 +1,8 @@
 {% load i18n %}
-<div id="progress-page" class="space-y-4">
+<div id="progress-page" class="stack">
   <header class="flex items-end justify-between gap-3">
-    <h1 class="text-2xl font-semibold tracking-tight">{% trans "Progress" %}</h1>
-    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'achievements:index' %}">{% trans "Achievements" %}</a>
+    <h1 class="page-title">{% trans "Progress" %}</h1>
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'achievements:index' %}">{% trans "Achievements" %}</a>
   </header>
   <div class="segment-bar" role="tablist" aria-label="{% trans 'Date range' %}">
     {% for key, label in ranges %}
@@ -19,7 +19,7 @@
     {% endfor %}
   </div>
 
-  <section class="grid grid-cols-2 gap-3">
+  <section class="grid grid-cols-2 gap-4">
     <article class="card">
       <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "This week" %}</p>
       <p class="mt-1 text-2xl font-semibold tabular-nums">{{ overview.week }}</p>
@@ -39,8 +39,8 @@
     </article>
   </section>
 
-  <section class="card space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Training progress" %}</h2>
+  <section class="card stack-sm">
+    <h2 class="section-title">{% trans "Training progress" %}</h2>
     <div>
       <h3 class="text-sm font-semibold">{% trans "Weekly workouts" %}</h3>
       <div class="relative mt-2 h-44">
@@ -55,8 +55,8 @@
     </div>
   </section>
 
-  <section class="card space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Muscles · 30 days" %}</h2>
+  <section class="card stack-sm">
+    <h2 class="section-title">{% trans "Muscles · 30 days" %}</h2>
     <div class="relative h-52">
       <canvas data-chart-url="{% url 'tracking:chart_muscles' %}"></canvas>
     </div>
@@ -64,8 +64,8 @@
 
   {% include "tracking/partials/exercise_chart.html" %}
 
-  <section class="card space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Personal records" %}</h2>
+  <section class="card stack-sm">
+    <h2 class="section-title">{% trans "Personal records" %}</h2>
     <label class="block">
       <span class="sr-only">{% trans "Search records" %}</span>
       <input
@@ -85,8 +85,8 @@
     </div>
   </section>
 
-  <section class="card space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Workout calendar" %}</h2>
+  <section class="card stack-sm">
+    <h2 class="section-title">{% trans "Workout calendar" %}</h2>
     <div class="overflow-x-auto pb-1">
       <div class="heatmap" aria-hidden="true">
         {% for cell in heatmap %}
@@ -97,9 +97,9 @@
     <p class="text-xs text-slate-500">{% trans "Each square is a day. Darker means more workouts." %}</p>
   </section>
 
-  <section class="card space-y-4" id="metrics">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Body metrics" %}</h2>
-    <form method="post" action="{% url 'tracking:metrics' %}" class="space-y-3">
+  <section class="card stack" id="metrics">
+    <h2 class="section-title">{% trans "Body metrics" %}</h2>
+    <form method="post" action="{% url 'tracking:metrics' %}" class="stack-sm">
       {% csrf_token %}
       {% if metric_form.non_field_errors %}
         <p class="text-sm text-red-600">{{ metric_form.non_field_errors }}</p>
@@ -118,9 +118,9 @@
     </div>
   </section>
 
-  <section class="card space-y-4" id="photos">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Progress photos" %}</h2>
-    <form method="post" action="{% url 'tracking:photos' %}" enctype="multipart/form-data" class="space-y-3">
+  <section class="card stack" id="photos">
+    <h2 class="section-title">{% trans "Progress photos" %}</h2>
+    <form method="post" action="{% url 'tracking:photos' %}" enctype="multipart/form-data" class="stack-sm">
       {% csrf_token %}
       {% for field in photo_form %}
         <label class="block space-y-1">
@@ -147,7 +147,7 @@
         {% endfor %}
       </div>
     {% else %}
-      <p class="text-muted">{% trans "Photos stay private to your account." %}</p>
+      <p class="body-text">{% trans "Photos stay private to your account." %}</p>
     {% endif %}
   </section>
 </div>

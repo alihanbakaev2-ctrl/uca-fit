@@ -2,12 +2,12 @@
 {% load i18n static %}
 {% block title %}{{ workout.name }} · UCA Fit{% endblock %}
 {% block main %}
-  <div class="space-y-4">
-    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% if official %}{% url 'manage:templates' %}{% else %}{% url 'workouts:index' %}{% endif %}">{% if official %}{% trans "Templates" %}{% else %}{% trans "Workouts" %}{% endif %}</a>
+  <div class="stack">
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% if official %}{% url 'manage:templates' %}{% else %}{% url 'workouts:index' %}{% endif %}">{% if official %}{% trans "Templates" %}{% else %}{% trans "Workouts" %}{% endif %}</a>
     {% include "workouts/partials/template_form.html" %}
     <div class="flex flex-wrap gap-2">
       {% if official %}
-        <p class="text-sm font-semibold text-accent-600 dark:text-accent-400">{% trans "Official template" %}</p>
+        <p class="text-sm font-semibold text-primary-600 dark:text-primary-300">{% trans "Official template" %}</p>
       {% else %}
         {% include "workouts/partials/share_button.html" with template=workout %}
       {% endif %}
@@ -17,10 +17,10 @@
       </form>
     </div>
     <div class="flex items-center justify-between gap-3">
-      <h2 class="text-lg font-semibold tracking-tight">{% trans "Exercises" %}</h2>
+      <h2 class="section-title">{% trans "Exercises" %}</h2>
       <button type="button" class="btn btn-secondary" @click="$store.sheet.open('exercise-picker')">{% trans "Add exercise" %}</button>
     </div>
-    <p class="text-muted">{% trans "Exercises with the same superset number are done together." %}</p>
+    <p class="body-text">{% trans "Exercises with the same superset number are done together." %}</p>
     {% include "workouts/partials/template_exercises.html" %}
     <form
       method="post"

@@ -1,15 +1,15 @@
 {% load i18n %}
 {% if programs %}
-  <div class="space-y-3">
+  <div class="stack-sm">
     {% for program in programs %}
       <a class="card block space-y-1" href="{% url 'workouts:program' program.pk %}">
-        <h2 class="text-lg font-semibold tracking-tight">{{ program.name }}</h2>
-        <p class="text-muted">
+        <h2 class="section-title">{{ program.name }}</h2>
+        <p class="body-text">
           {% blocktrans with weeks=program.weeks days=program.days_per_week %}{{ weeks }} weeks · {{ days }} days a week{% endblocktrans %}
           · {{ program.get_level_display }} · {{ program.get_goal_display }}
         </p>
         {% if program.description %}
-          <p class="text-muted line-clamp-3">{{ program.description }}</p>
+          <p class="body-text line-clamp-3">{{ program.description }}</p>
         {% endif %}
       </a>
     {% endfor %}

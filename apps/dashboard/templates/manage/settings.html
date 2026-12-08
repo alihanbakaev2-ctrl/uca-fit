@@ -2,8 +2,8 @@
 {% load i18n %}
 {% block manage_title %}{% trans "Gym settings" %}{% endblock %}
 {% block manage_main %}
-  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Gym settings" %}</h1>
-  <form class="card space-y-4" method="post">
+  <h1 class="page-title">{% trans "Gym settings" %}</h1>
+  <form class="card stack" method="post">
     {% csrf_token %}
     {% for field in form %}
       {% include "manage/field.html" %}

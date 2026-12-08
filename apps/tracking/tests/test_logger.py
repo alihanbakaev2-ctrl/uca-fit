@@ -6,11 +6,14 @@ from decimal import Decimal
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from core.choices import ExperienceLevel
 from exercises.models import Exercise, ExerciseCategory, Muscle
+from tracking.logger import add_exercise, add_set, remove_set, start_session
 from tracking.models import SessionSet, WorkoutSession
+from workouts.models import TemplateExercise, WorkoutTemplate
 
 
 def _sign_in(client, email: str = "logger@uca.edu") -> User:
@@ -35,6 +38,22 @@ def _start(client) -> WorkoutSession:
     response = client.post(reverse("workouts:active"), {"mode": "empty"})
     assert response.status_code == 302
     return WorkoutSession.objects.get(ended_at__isnull=True)
+
+
+def _template(user: User, exercise: Exercise, *, sets: int = 3, reps: int = 10):
+    template = WorkoutTemplate.objects.create(
+        name="Push day",
+        owner=user,
+        est_duration_min=40,
+    )
+    TemplateExercise.objects.create(
+        template=template,
+        exercise=exercise,
+        position=1,
+        target_sets=sets,
+        target_reps=reps,
+    )
+    return template
 
 
 @pytest.mark.django_db
@@ -183,6 +202,8 @@ def test_finish_keeps_volume_and_history_lists_the_session(client):
     detail = client.get(reverse("history:detail", args=[session.pk]))
     assert detail.status_code == 200
     assert b"200" in detail.content
+    assert b">Edit<" not in detail.content
+    assert b"/edit/" not in detail.content
 
     stranger = User.objects.create_user("stranger@uca.edu", password="password123")
     stranger.profile.onboarding_completed = True
@@ -199,3 +220,159 @@ def test_active_alias_shows_the_start_gate(client):
     assert response.status_code == 200
     assert b"Offline ready" in response.content
     assert b"Start empty workout" in response.content
+
+
+@pytest.mark.django_db
+def test_starting_from_template_creates_one_empty_set_ignoring_target_sets(client):
+    user = _sign_in(client)
+    exercise = _exercise()
+    template = _template(user, exercise, sets=3, reps=12)
+
+    session, created = start_session(user, template=template)
+    assert created is True
+    rows = list(SessionSet.objects.filter(session=session, exercise=exercise))
+    assert len(rows) == 1
+    assert rows[0].set_number == 1
+    assert rows[0].reps == 12
+    assert rows[0].weight_kg == Decimal("0")
+    assert rows[0].completed_at is None
+
+
+@pytest.mark.django_db
+def test_starting_prefills_set_from_previous_session(client):
+    user = _sign_in(client)
+    exercise = _exercise("Squat")
+    template = _template(user, exercise, sets=4, reps=8)
+    prior = WorkoutSession.objects.create(
+        user=user,
+        template=template,
+        name="Yesterday",
+        ended_at=timezone.now(),
+    )
+    SessionSet.objects.create(
+        session=prior,
+        exercise=exercise,
+        set_number=1,
+        reps=5,
+        weight_kg=Decimal("100"),
+        completed_at=timezone.now(),
+    )
+
+    session, _created = start_session(user, template=template)
+    row = SessionSet.objects.get(session=session, exercise=exercise)
+    assert SessionSet.objects.filter(session=session).count() == 1
+    assert row.reps == 5
+    assert row.weight_kg == Decimal("100")
+    assert row.completed_at is None
+
+
+@pytest.mark.django_db
+def test_repeat_last_session_creates_one_set_per_exercise(client):
+    user = _sign_in(client)
+    press = _exercise("Press")
+    row = _exercise("Row")
+    prior = WorkoutSession.objects.create(
+        user=user,
+        name="Last lift",
+        ended_at=timezone.now(),
+        exercise_order=[press.pk, row.pk],
+    )
+    SessionSet.objects.create(
+        session=prior,
+        exercise=press,
+        set_number=1,
+        reps=8,
+        weight_kg=Decimal("40"),
+        completed_at=timezone.now(),
+    )
+    SessionSet.objects.create(
+        session=prior,
+        exercise=press,
+        set_number=2,
+        reps=8,
+        weight_kg=Decimal("42.5"),
+        completed_at=timezone.now(),
+    )
+    SessionSet.objects.create(
+        session=prior,
+        exercise=row,
+        set_number=1,
+        reps=10,
+        weight_kg=Decimal("30"),
+        completed_at=timezone.now(),
+    )
+
+    session, created = start_session(user, repeat=True)
+    assert created is True
+    assert SessionSet.objects.filter(session=session).count() == 2
+    press_set = SessionSet.objects.get(session=session, exercise=press)
+    row_set = SessionSet.objects.get(session=session, exercise=row)
+    assert press_set.set_number == 1
+    assert press_set.reps == 8
+    assert press_set.weight_kg == Decimal("42.5")
+    assert press_set.completed_at is None
+    assert row_set.reps == 10
+    assert row_set.weight_kg == Decimal("30")
+    assert row_set.completed_at is None
+
+
+@pytest.mark.django_db
+def test_add_exercise_creates_one_empty_set(client):
+    _sign_in(client)
+    session = _start(client)
+    exercise = _exercise("Curl")
+
+    row = add_exercise(session, exercise)
+    assert SessionSet.objects.filter(session=session, exercise=exercise).count() == 1
+    assert row.set_number == 1
+    assert row.reps == 8
+    assert row.weight_kg == Decimal("0")
+    assert row.completed_at is None
+
+
+@pytest.mark.django_db
+def test_add_set_copies_values_from_the_set_above(client):
+    _sign_in(client)
+    session = _start(client)
+    exercise = _exercise("Deadlift")
+    first = SessionSet.objects.create(
+        session=session,
+        exercise=exercise,
+        set_number=1,
+        reps=5,
+        weight_kg=Decimal("120"),
+    )
+
+    second = add_set(session, exercise.pk)
+    assert second.set_number == 2
+    assert second.reps == first.reps
+    assert second.weight_kg == first.weight_kg
+    assert second.completed_at is None
+
+
+@pytest.mark.django_db
+def test_remove_set_blocks_completed_and_last_set(client):
+    _sign_in(client)
+    session = _start(client)
+    exercise = _exercise("Fly")
+    only = SessionSet.objects.create(
+        session=session,
+        exercise=exercise,
+        set_number=1,
+        reps=12,
+        weight_kg=Decimal("10"),
+    )
+    with pytest.raises(ValueError, match="last"):
+        remove_set(only)
+
+    second = add_set(session, exercise.pk)
+    only.completed_at = timezone.now()
+    only.save(update_fields=["completed_at"])
+    with pytest.raises(ValueError, match="completed"):
+        remove_set(only)
+
+    remove_set(second)
+    assert SessionSet.objects.filter(session=session, exercise=exercise).count() == 1
+
+    blocked = client.post(reverse("workouts:delete_set", args=[only.pk]))
+    assert blocked.status_code == 400

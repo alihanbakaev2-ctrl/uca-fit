@@ -1,15 +1,15 @@
 {% load i18n %}
-<div class="space-y-4">
+<div class="stack">
   <header>
-    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'gym:index' %}">{% trans "Gym" %}</a>
-    <h1 class="mt-1 text-2xl font-semibold tracking-tight">{% trans "Gym rules" %}</h1>
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'gym:index' %}">{% trans "Gym" %}</a>
+    <h1 class="mt-1 page-title">{% trans "Gym rules" %}</h1>
   </header>
 
-  <section class="card space-y-2">
+  <section class="card">
     {% if settings.rules %}
-      <div class="text-sm leading-6 whitespace-pre-line">{{ settings.rules }}</div>
+      <div class="body-text whitespace-pre-line">{{ settings.rules }}</div>
     {% else %}
-      <p class="text-muted">{% trans "Rules have not been posted yet." %}</p>
+      <p class="body-text">{% trans "Rules have not been posted yet." %}</p>
     {% endif %}
   </section>
 </div>

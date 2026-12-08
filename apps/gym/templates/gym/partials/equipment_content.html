@@ -1,14 +1,13 @@
 {% load i18n %}
-<div class="space-y-4">
+<div class="stack">
   <header>
-    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'gym:index' %}">{% trans "Gym" %}</a>
-    <h1 class="mt-1 text-2xl font-semibold tracking-tight">{% trans "What's in our gym" %}</h1>
-    <p class="text-muted mt-2">{% trans "Floor equipment, bars, bells, and the shared plate pool." %}</p>
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'gym:index' %}">{% trans "Gym" %}</a>
+    <h1 class="mt-1 page-title">{% trans "What's in our gym" %}</h1>
   </header>
 
   {% for group in groups %}
-    <section class="card space-y-3">
-      <h2 class="text-lg font-semibold tracking-tight">{{ group.label }}</h2>
+    <section class="card stack-sm">
+      <h2 class="section-title">{{ group.label }}</h2>
       {% for item in group.items %}
         <article class="space-y-1 border-t border-slate-200 pt-3 first:border-0 first:pt-0 dark:border-white/10">
           <p class="text-sm">
@@ -18,23 +17,23 @@
           </p>
           {% if item.equipment_type == "dumbbell" or item.equipment_type == "kettlebell" %}
             {% if item.config.weight_kg %}
-              <p class="text-muted">{% blocktrans with weight=item.config.weight_kg %}{{ weight }} kg{% endblocktrans %}</p>
+              <p class="body-text">{% blocktrans with weight=item.config.weight_kg %}{{ weight }} kg{% endblocktrans %}</p>
             {% endif %}
           {% elif item.equipment_type == "bar" %}
             {% if item.config.weight_kg %}
-              <p class="text-muted">
+              <p class="body-text">
                 {% blocktrans with weight=item.config.weight_kg %}Bar weight {{ weight }} kg{% endblocktrans %}
                 {% if item.config.shape %} · {{ item.config.shape }}{% endif %}
               </p>
             {% endif %}
           {% elif item.equipment_type == "machine" and item.config.stations %}
-            <ul class="text-muted list-disc space-y-1 pl-5">
+            <ul class="body-text list-disc space-y-1 pl-5">
               {% for station in item.config.stations %}
                 <li>{{ station }}</li>
               {% endfor %}
             </ul>
             {% if item.config.stack_min_kg and item.config.stack_max_kg %}
-              <p class="text-muted">
+              <p class="body-text">
                 {% blocktrans with low=item.config.stack_min_kg high=item.config.stack_max_kg %}Stack {{ low }}–{{ high }} kg{% endblocktrans %}
                 {% if item.config.step_kg %}
                   · {% blocktrans with step=item.config.step_kg %}{{ step }} kg steps{% endblocktrans %}
@@ -47,11 +46,11 @@
       {% endfor %}
     </section>
   {% empty %}
-    <p class="text-muted">{% trans "Equipment has not been listed." %}</p>
+    <p class="body-text">{% trans "Equipment has not been listed." %}</p>
   {% endfor %}
 
-  <section class="card space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Plate pool" %}</h2>
+  <section class="card stack-sm">
+    <h2 class="section-title">{% trans "Plate pool" %}</h2>
     {% if plate_pool %}
       <p class="text-sm font-semibold">{{ plate_pool.name }}</p>
       {% if plate_pool.notes %}<p class="text-sm">{{ plate_pool.notes }}</p>{% endif %}
@@ -59,7 +58,7 @@
     {% for plate in plates %}
       <p class="text-sm">{{ plate.weight_kg }} kg · × {{ plate.count }}</p>
     {% empty %}
-      <p class="text-muted">{% trans "No plates listed." %}</p>
+      <p class="body-text">{% trans "No plates listed." %}</p>
     {% endfor %}
   </section>
 </div>

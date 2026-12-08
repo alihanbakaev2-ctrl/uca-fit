@@ -2,17 +2,14 @@
 {% load i18n %}
 {% block title %}{% trans "History" %} · UCA Fit{% endblock %}
 {% block main %}
-  <div class="space-y-4">
-    <header class="space-y-1">
-      <h1 class="text-2xl font-semibold tracking-tight">{% trans "History" %}</h1>
-      <p class="text-muted">{% trans "Past sessions you finished." %}</p>
-    </header>
+  <div class="stack">
+    <h1 class="page-title">{% trans "History" %}</h1>
     {% if page.object_list %}
-      <div class="space-y-3">
+      <div class="stack">
         {% for session in page %}
           <a class="card block space-y-1" href="{% url 'history:detail' session.pk %}">
-            <h2 class="text-lg font-semibold">{{ session.name }}</h2>
-            <p class="text-muted">{{ session.started_at|date:"N j, Y" }} · {{ session.total_volume_kg }} {% trans "kg" %}</p>
+            <h2 class="section-title">{{ session.name }}</h2>
+            <p class="body-text">{{ session.started_at|date:"N j, Y" }} · {{ session.total_volume_kg }} {% trans "kg" %}</p>
           </a>
         {% endfor %}
       </div>
@@ -23,7 +20,7 @@
           {% else %}
             <span></span>
           {% endif %}
-          <p class="text-sm text-slate-500">{{ page.number }} / {{ page.paginator.num_pages }}</p>
+          <p class="body-text">{{ page.number }} / {{ page.paginator.num_pages }}</p>
           {% if page.has_next %}
             <a class="btn btn-secondary" href="?page={{ page.next_page_number }}">{% trans "Next" %}</a>
           {% else %}

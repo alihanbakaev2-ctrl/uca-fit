@@ -25,7 +25,7 @@ def test_tabs_render_shell(client):
     _sign_in(client)
     pages = [
         ("core:home", "My workouts"),
-        ("exercises:index", "Filters"),
+        ("exercises:index", "Exercises"),
         ("workouts:index", "No workouts yet"),
         ("workouts:active", "Offline ready"),
         ("tracking:progress", "Training progress"),

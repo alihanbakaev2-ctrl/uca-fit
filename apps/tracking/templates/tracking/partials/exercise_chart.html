@@ -1,6 +1,6 @@
 {% load i18n %}
-<div id="exercise-chart" class="card space-y-3">
-  <h2 class="text-lg font-semibold tracking-tight">{% trans "Exercise progress" %}</h2>
+<div id="exercise-chart" class="card stack-sm">
+  <h2 class="section-title">{% trans "Exercise progress" %}</h2>
   <label class="block space-y-2">
     <span class="sr-only">{% trans "Exercise" %}</span>
     <select
@@ -23,6 +23,6 @@
       <canvas data-chart-url="{% url 'tracking:chart_exercise' %}?range={{ range_key }}&amp;exercise={{ selected_exercise }}"></canvas>
     </div>
   {% else %}
-    <p class="text-muted">{% trans "Pick an exercise to see weight, estimated 1RM, and volume." %}</p>
+    <p class="body-text">{% trans "Pick an exercise to see weight, estimated 1RM, and volume." %}</p>
   {% endif %}
 </div>

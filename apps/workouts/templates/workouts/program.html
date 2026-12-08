@@ -2,20 +2,20 @@
 {% load i18n %}
 {% block title %}{{ program.name }} · UCA Fit{% endblock %}
 {% block main %}
-  <div class="space-y-4">
-    <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'workouts:index' %}?tab=programs">{% trans "Programs" %}</a>
-    <h1 class="text-2xl font-semibold tracking-tight">{{ program.name }}</h1>
-    <p class="text-muted">
+  <div class="stack">
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'workouts:index' %}?tab=programs">{% trans "Programs" %}</a>
+    <h1 class="page-title">{{ program.name }}</h1>
+    <p class="body-text">
       {% blocktrans with weeks=program.weeks days=program.days_per_week %}{{ weeks }} weeks · {{ days }} days a week{% endblocktrans %}
       · {{ program.get_level_display }} · {{ program.get_goal_display }}
     </p>
     {% if program.description %}
-      <p class="text-muted">{{ program.description }}</p>
+      <p class="body-text">{{ program.description }}</p>
     {% endif %}
     {% if enrollment %}
       <p class="text-sm font-semibold">{% blocktrans with start=enrollment.start_date %}Started {{ start }}{% endblocktrans %}</p>
       {% if today %}
-        <p class="text-muted">
+        <p class="body-text">
           {% if today.is_rest %}
             {% trans "Today is a rest day." %}
           {% else %}

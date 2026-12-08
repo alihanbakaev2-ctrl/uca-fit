@@ -1,12 +1,12 @@
 {% load i18n %}
 <div
-  class="space-y-4"
+  class="stack"
   x-data="{ layout: 'grid', saveLayout(value) { try { localStorage.setItem('uca-exercise-layout', value) } catch (error) {} } }"
   x-init="layout = localStorage.getItem('uca-exercise-layout') === 'list' ? 'list' : 'grid'"
   :class="layout === 'list' ? 'is-list' : 'is-grid'"
 >
-  <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
-  <h1 class="text-2xl font-semibold tracking-tight">{% trans "Favorites" %}</h1>
+  <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
+  <h1 class="page-title">{% trans "Favorites" %}</h1>
   {% include "exercises/partials/layout_toggle.html" %}
   {% include "exercises/partials/exercise_results.html" %}
 </div>

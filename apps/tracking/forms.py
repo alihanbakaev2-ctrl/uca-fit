@@ -1,48 +1,11 @@
-"""Forms for history edits, body metrics, and progress photos."""
+"""Forms for body metrics and progress photos."""
 
 from __future__ import annotations
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import BodyMetric, ProgressPhoto, SessionSet, WorkoutSession
-
-
-class SessionEditForm(forms.ModelForm):
-    class Meta:
-        model = WorkoutSession
-        fields = ["name", "notes"]
-        labels = {
-            "name": _("Session name"),
-            "notes": _("Notes"),
-        }
-        widgets = {
-            "name": forms.TextInput(attrs={"class": "input"}),
-            "notes": forms.Textarea(attrs={"class": "input min-h-28", "rows": 4}),
-        }
-
-
-class SetEditForm(forms.ModelForm):
-    class Meta:
-        model = SessionSet
-        fields = ["weight_kg", "reps", "rpe", "is_warmup"]
-        labels = {
-            "weight_kg": _("kg"),
-            "reps": _("Reps"),
-            "rpe": _("RPE"),
-            "is_warmup": _("Warm-up"),
-        }
-        widgets = {
-            "weight_kg": forms.NumberInput(
-                attrs={"class": "input", "inputmode": "decimal", "step": "0.5"}
-            ),
-            "reps": forms.NumberInput(
-                attrs={"class": "input", "inputmode": "numeric", "step": "1"}
-            ),
-            "rpe": forms.NumberInput(
-                attrs={"class": "input", "inputmode": "decimal", "step": "0.5"}
-            ),
-        }
+from .models import BodyMetric, ProgressPhoto
 
 
 class BodyMetricForm(forms.ModelForm):

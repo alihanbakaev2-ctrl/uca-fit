@@ -1,12 +1,12 @@
 {% load i18n %}
-<div class="space-y-4">
+<div class="stack">
   <header class="flex items-center justify-between gap-3">
-    <h1 class="text-2xl font-semibold tracking-tight">{% trans "My workouts" %}</h1>
+    <h1 class="page-title">{% trans "My workouts" %}</h1>
     <a class="btn btn-primary shrink-0" href="{% url 'workouts:create' %}">{% trans "New workout" %}</a>
   </header>
 
   {% if workouts %}
-    <section class="space-y-3">
+    <section class="stack">
       {% for workout in workouts %}
         <form method="post" action="{% url 'workouts:start' workout.pk %}">
           {% csrf_token %}
@@ -15,8 +15,8 @@
             type="submit"
             class="card w-full space-y-1 text-left transition active:scale-[0.99]"
           >
-            <h2 class="text-lg font-semibold tracking-tight">{{ workout.name }}</h2>
-            <p class="text-muted">
+            <h2 class="section-title">{{ workout.name }}</h2>
+            <p class="body-text">
               {% blocktrans count counter=workout.exercise_count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
               · {% blocktrans with minutes=workout.est_duration_min %}{{ minutes }} min{% endblocktrans %}
             </p>
