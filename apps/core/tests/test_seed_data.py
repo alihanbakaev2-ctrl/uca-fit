@@ -12,7 +12,7 @@ from accounts.models import User
 from achievements.models import Achievement
 from exercises.fixtures.catalog_source import build_rows
 from exercises.models import Exercise
-from gym.models import GymEquipment, GymHours, GymSettings, PlateInventory
+from gym.models import GymEquipment, GymSettings, PlateInventory
 from workouts.models import Program, ProgramDay, TemplateExercise, WorkoutTemplate
 
 
@@ -35,7 +35,6 @@ def test_seed_data_is_idempotent(capsys):
     assert Program.objects.filter(is_official=True).count() == 3
     assert Achievement.objects.count() == 11
     assert Achievement.objects.filter(key="class-regular").count() == 0
-    assert GymHours.objects.count() == 7
     assert GymEquipment.objects.count() > 0
     assert GymSettings.objects.get(pk=1).name == "UCA Gym"
     assert GymSettings.objects.get(pk=1).capacity is None

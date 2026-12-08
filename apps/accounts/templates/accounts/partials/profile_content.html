@@ -24,14 +24,6 @@
     </section>
   {% endif %}
   <section class="card space-y-3">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Language" %}</h2>
-    {% get_current_language as LANGUAGE_CODE %}
-    <form action="{% url 'set_language' %}" method="post" class="grid grid-cols-2 gap-2">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.path }}">
-      <button class="btn {% if LANGUAGE_CODE == 'en' %}btn-primary{% else %}btn-secondary{% endif %}" type="submit" name="language" value="en">English</button>
-      <button class="btn {% if LANGUAGE_CODE == 'ru' %}btn-primary{% else %}btn-secondary{% endif %}" type="submit" name="language" value="ru">Русский</button>
-    </form>
     <h2 class="text-lg font-semibold tracking-tight">{% trans "Theme" %}</h2>
     <p class="text-muted">{% trans "Use the button in the header to switch between dark and light." %}</p>
   </section>

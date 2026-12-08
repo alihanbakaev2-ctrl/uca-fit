@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import time
 from decimal import Decimal
 from typing import Any
 
@@ -18,8 +17,7 @@ from exercises.fixtures.catalog_source import CSV_PATH, build_rows, write_csv
 from exercises.management.commands.import_exercises import import_exercise_csv
 from exercises.models import Exercise, ExerciseStatus
 from gym.fixtures.floor import EQUIPMENT, PLATES
-from gym.fixtures.schedule import GYM_HOURS
-from gym.models import GymEquipment, GymHours, GymSettings, PlateInventory
+from gym.models import GymEquipment, GymSettings, PlateInventory
 from tracking.models import SessionSet
 from workouts.fixtures.programs import PROGRAMS
 from workouts.fixtures.templates import TEMPLATES
@@ -61,8 +59,6 @@ class Command(BaseCommand):
             raise CommandError(f"Expected 3 programs, found {len(PROGRAMS)}.")
         if len(ACHIEVEMENTS) != 11:
             raise CommandError(f"Expected 11 achievements, found {len(ACHIEVEMENTS)}.")
-        if len(GYM_HOURS) != 7:
-            raise CommandError("Expected 7 gym-hour rows.")
         names = {template["name"] for template in TEMPLATES}
         for template in TEMPLATES:
             self._check_choice("level", template["level"], ExperienceLevel.values)
@@ -115,16 +111,16 @@ class Command(BaseCommand):
             settings_row.welcome_message = (
                 "Welcome to the UCA gym in Naryn. Train with what is on the floor."
             )
-        settings_row.save()
-        for row in GYM_HOURS:
-            GymHours.objects.update_or_create(
-                day_of_week=row["day_of_week"],
-                defaults={
-                    "open_time": _parse_time(row["open_time"]),
-                    "close_time": _parse_time(row["close_time"]),
-                    "is_closed": row["is_closed"],
-                },
+        if not settings_row.rules.strip():
+            settings_row.rules = (
+                "EDIT ME — replace these placeholder gym rules.\n\n"
+                "• Wipe equipment after use.\n"
+                "• Re-rack dumbbells, kettlebells, and plates.\n"
+                "• Share the multi-station and keep sessions moving.\n"
+                "• Ask a gym manager if you are unsure about a machine.\n\n"
+                "Managers: update this text in Manage → Gym settings."
             )
+        settings_row.save()
         for row in EQUIPMENT:
             GymEquipment.objects.update_or_create(
                 name=row["name"],
@@ -262,8 +258,3 @@ class Command(BaseCommand):
 
 def rows_by_slug(rows: list[dict]) -> dict[str, dict]:
     return {row["slug"]: row for row in rows}
-
-
-def _parse_time(value: str) -> time:
-    hour, minute = value.split(":")
-    return time(int(hour), int(minute))

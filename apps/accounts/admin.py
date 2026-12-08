@@ -111,3 +111,32 @@ class ProfileAdmin(admin.ModelAdmin):
     search_fields = ("full_name", "faculty", "user__email", "user__username")
     autocomplete_fields = ("user",)
     list_select_related = ("user",)
+
+
+"""
+n, m = map(int, input().split())
+c = [0] + list(map(int, input().split()))
+
+p = list(range(n + 1))
+
+def find(x):
+    while p[x] != x:
+        p[x] = p[p[x]]
+        x = p[x]
+    return x
+
+for _ in range(m):
+    x, y = map(int, input().split())
+    x = find(x)
+    y = find(y)
+    if x != y:
+        p[x] = y
+
+mn = {}
+for i in range(1, n + 1):
+    r = find(i)
+    if r not in mn or c[i] < mn[r]:
+        mn[r] = c[i]
+
+print(sum(mn.values()))
+"""

@@ -1,4 +1,4 @@
-"""The UCA gym in Naryn: hours, equipment, and check-ins."""
+"""The UCA gym in Naryn: equipment and check-ins."""
 
 from __future__ import annotations
 
@@ -10,36 +10,7 @@ from django.db import models
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from core.choices import DayOfWeek
-
 SETTINGS_CACHE_KEY = "uca-gym-settings"
-
-
-class GymHours(models.Model):
-    day_of_week = models.PositiveSmallIntegerField(
-        _("day of week"),
-        choices=DayOfWeek.choices,
-        unique=True,
-    )
-    open_time = models.TimeField(_("opens"), null=True, blank=True)
-    close_time = models.TimeField(_("closes"), null=True, blank=True)
-    is_closed = models.BooleanField(_("closed"), default=False)
-
-    class Meta:
-        verbose_name = _("gym hours")
-        verbose_name_plural = _("gym hours")
-        ordering = ["day_of_week"]
-
-    def __str__(self) -> str:
-        return self.get_day_of_week_display()
-
-    def clean(self):
-        if self.is_closed:
-            return
-        if self.open_time is None or self.close_time is None:
-            raise ValidationError(_("Open days need an open and a close time."))
-        if self.close_time <= self.open_time:
-            raise ValidationError(_("Close time must be after open time."))
 
 
 class GymSettingsQuerySet(models.QuerySet):
@@ -89,37 +60,6 @@ class GymSettings(models.Model):
         return obj
 
 
-class SpecialClosure(models.Model):
-    """A one-day override. Blank hours mean the gym is closed that day."""
-
-    date = models.DateField(_("date"), unique=True)
-    reason = models.CharField(_("reason"), max_length=160)
-    open_time = models.TimeField(_("opens"), null=True, blank=True)
-    close_time = models.TimeField(_("closes"), null=True, blank=True)
-
-    class Meta:
-        verbose_name = _("special closure")
-        verbose_name_plural = _("special closures")
-        ordering = ["date"]
-
-    def __str__(self) -> str:
-        return f"{self.date} · {self.reason}"
-
-    def clean(self):
-        if (self.open_time is None) ^ (self.close_time is None):
-            raise ValidationError(_("Custom hours need both an open and a close time."))
-        if (
-            self.open_time is not None
-            and self.close_time is not None
-            and self.close_time <= self.open_time
-        ):
-            raise ValidationError(_("Close time must be after open time."))
-
-    @property
-    def has_custom_hours(self) -> bool:
-        return self.open_time is not None and self.close_time is not None
-
-
 class GymEquipment(models.Model):
     name = models.CharField(_("name"), max_length=120, unique=True)
     equipment_type = models.CharField(_("type"), max_length=32, db_index=True)
@@ -159,27 +99,6 @@ class PlateInventory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.weight_kg} kg × {self.count}"
-
-
-class Announcement(models.Model):
-    title = models.CharField(_("title"), max_length=160)
-    body = models.TextField(_("body"))
-    author = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name="announcements",
-        verbose_name=_("author"),
-    )
-    created_at = models.DateTimeField(_("created at"), auto_now_add=True)
-    pinned = models.BooleanField(_("pinned"), default=False, db_index=True)
-
-    class Meta:
-        verbose_name = _("announcement")
-        verbose_name_plural = _("announcements")
-        ordering = ["-pinned", "-created_at"]
-
-    def __str__(self) -> str:
-        return self.title
 
 
 class CheckIn(models.Model):

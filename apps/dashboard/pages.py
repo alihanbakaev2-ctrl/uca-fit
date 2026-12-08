@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import time
 
 from django.contrib import messages
-from django.forms import modelformset_factory
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -17,51 +15,18 @@ from django.views import View
 from django.views.generic import FormView, TemplateView, UpdateView
 
 from accounts.permissions import GymManagerRequiredMixin
-from gym.models import (
-    CheckIn,
-    GymEquipment,
-    GymHours,
-    GymSettings,
-    PlateInventory,
-    SpecialClosure,
-)
+from gym.models import CheckIn, GymEquipment, GymSettings, PlateInventory
 from gym.services import token_matches
 
-from .forms import (
-    GymEquipmentForm,
-    GymHoursForm,
-    GymSettingsForm,
-    PlateInventoryForm,
-    SpecialClosureForm,
-)
+from .forms import GymEquipmentForm, GymSettingsForm, PlateInventoryForm
 from .poster import poster_pdf, poster_png
 from .services import overview
-
-HoursFormSet = modelformset_factory(
-    GymHours,
-    form=GymHoursForm,
-    extra=0,
-    can_delete=False,
-)
 
 
 def _stamp(moment) -> str:
     if moment is None:
         return ""
     return timezone.localtime(moment).strftime("%Y-%m-%d %H:%M")
-
-
-def _hours():
-    for day in range(7):
-        GymHours.objects.get_or_create(
-            day_of_week=day,
-            defaults={
-                "open_time": time(7, 0),
-                "close_time": time(22, 0),
-                "is_closed": False,
-            },
-        )
-    return GymHours.objects.order_by("day_of_week")
 
 
 class OverviewView(GymManagerRequiredMixin, TemplateView):
@@ -80,43 +45,18 @@ class SettingsView(GymManagerRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        settings_form = kwargs.get("form") or GymSettingsForm(
+        context["form"] = kwargs.get("form") or GymSettingsForm(
             instance=GymSettings.load()
         )
-        context["form"] = settings_form
-        context["hours"] = kwargs.get("hours") or HoursFormSet(queryset=_hours())
-        context["closure_form"] = kwargs.get("closure_form") or SpecialClosureForm()
-        context["closures"] = SpecialClosure.objects.all()
         return context
 
     def post(self, request: HttpRequest) -> HttpResponse:
-        if "save-settings" in request.POST:
-            form = GymSettingsForm(request.POST, instance=GymSettings.load())
-            if form.is_valid():
-                form.save()
-                messages.success(request, _("Gym settings saved."))
-                return redirect("manage:settings")
-            return self.render_to_response(self.get_context_data(form=form))
-        if "save-hours" in request.POST:
-            hours = HoursFormSet(request.POST, queryset=_hours())
-            if hours.is_valid():
-                hours.save()
-                messages.success(request, _("Hours saved."))
-                return redirect("manage:settings")
-            return self.render_to_response(self.get_context_data(hours=hours))
-        closure_form = SpecialClosureForm(request.POST)
-        if closure_form.is_valid():
-            closure_form.save()
-            messages.success(request, _("Special closure saved."))
+        form = GymSettingsForm(request.POST, instance=GymSettings.load())
+        if form.is_valid():
+            form.save()
+            messages.success(request, _("Gym settings saved."))
             return redirect("manage:settings")
-        return self.render_to_response(self.get_context_data(closure_form=closure_form))
-
-
-class ClosureDeleteView(GymManagerRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        get_object_or_404(SpecialClosure, pk=pk).delete()
-        messages.success(request, _("Special closure removed."))
-        return redirect("manage:settings")
+        return self.render_to_response(self.get_context_data(form=form))
 
 
 class EquipmentListView(GymManagerRequiredMixin, TemplateView):

@@ -7,11 +7,11 @@ from django.http import HttpRequest, HttpResponse
 from django.views.generic import TemplateView
 
 from core.mixins import HtmxTemplateMixin, NavMixin
-from gym.services import home_dashboard
+from workouts.queries import mine_templates
 
 
 class HomeView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
-    """Landing tab. Workout summaries will replace the placeholder cards."""
+    """Landing tab: the member's own workouts, newest first."""
 
     template_name = "core/home.html"
     htmx_template_name = "core/partials/home_content.html"
@@ -19,7 +19,7 @@ class HomeView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(home_dashboard(self.request.user))
+        context["workouts"] = mine_templates(self.request.user).order_by("-pk")
         return context
 
 

@@ -1,4 +1,4 @@
-"""Official templates, programs, announcements, and challenges."""
+"""Official templates, programs, and challenges."""
 
 from __future__ import annotations
 
@@ -15,11 +15,10 @@ from django.views.generic import FormView, TemplateView, UpdateView
 from accounts.permissions import GymManagerRequiredMixin
 from achievements.models import Challenge
 from core.choices import DayOfWeek
-from gym.models import Announcement
 from workouts.forms import WorkoutTemplateForm
 from workouts.models import Program, ProgramDay, WorkoutTemplate
 
-from .forms import AnnouncementForm, ChallengeForm, ProgramForm
+from .forms import ChallengeForm, ProgramForm
 
 
 def _official_templates():
@@ -193,42 +192,6 @@ class ProgramDeleteView(GymManagerRequiredMixin, View):
             return redirect("manage:program_edit", pk=pk)
         messages.success(request, _("Program deleted."))
         return redirect("manage:programs")
-
-
-class AnnouncementListView(GymManagerRequiredMixin, TemplateView):
-    template_name = "manage/announcements.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context["form"] = kwargs.get("form") or AnnouncementForm()
-        context["announcements"] = Announcement.objects.select_related("author")
-        return context
-
-    def post(self, request: HttpRequest) -> HttpResponse:
-        form = AnnouncementForm(request.POST)
-        if form.is_valid():
-            announcement = form.save(commit=False)
-            announcement.author = request.user
-            announcement.save()
-            messages.success(request, _("Announcement posted."))
-            return redirect("manage:announcements")
-        return self.render_to_response(self.get_context_data(form=form))
-
-
-class AnnouncementPinView(GymManagerRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        announcement = get_object_or_404(Announcement, pk=pk)
-        announcement.pinned = not announcement.pinned
-        announcement.save(update_fields=["pinned"])
-        messages.success(request, _("Announcement updated."))
-        return redirect("manage:announcements")
-
-
-class AnnouncementDeleteView(GymManagerRequiredMixin, View):
-    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
-        get_object_or_404(Announcement, pk=pk).delete()
-        messages.success(request, _("Announcement deleted."))
-        return redirect("manage:announcements")
 
 
 class ChallengeListView(GymManagerRequiredMixin, TemplateView):

@@ -17,7 +17,7 @@ from core.choices import DayOfWeek, ExperienceLevel, Goal
 from core.mixins import HtmxTemplateMixin, NavMixin
 from exercises.models import Exercise, ExerciseStatus
 from exercises.queries import apply_search, visible_exercises
-from tracking.logger import start_session
+from tracking.logger import open_session, start_session
 
 from .forms import TemplateExerciseForm, WorkoutTemplateForm
 from .models import (
@@ -311,11 +311,17 @@ class TemplateShareView(LoginRequiredMixin, View):
 class TemplateStartView(LoginRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         workout = _visible(request.user, pk)
+        current = open_session(request.user)
+        if current is not None and current.template_id != workout.pk:
+            messages.info(
+                request,
+                _("Finish or discard your current workout first."),
+            )
+            next_url = request.POST.get("next") or "core:home"
+            return redirect(next_url)
         _session, created = start_session(request.user, template=workout)
         if created:
             messages.success(request, _("Workout started."))
-        else:
-            messages.info(request, _("Finish your current workout first."))
         return redirect("workouts:active")
 
 

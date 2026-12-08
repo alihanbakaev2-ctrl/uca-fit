@@ -15,9 +15,6 @@ from dashboard.catalog import (
     VideoUpdateView,
 )
 from dashboard.content import (
-    AnnouncementDeleteView,
-    AnnouncementListView,
-    AnnouncementPinView,
     ChallengeCreateView,
     ChallengeDeleteView,
     ChallengeListView,
@@ -30,7 +27,6 @@ from dashboard.content import (
 )
 from dashboard.pages import (
     CheckInExportView,
-    ClosureDeleteView,
     EntranceFileView,
     EntrancePosterView,
     EquipmentCreateView,
@@ -49,11 +45,6 @@ app_name = "manage"
 urlpatterns = [
     path("", OverviewView.as_view(), name="overview"),
     path("settings/", SettingsView.as_view(), name="settings"),
-    path(
-        "settings/closures/<int:pk>/delete/",
-        ClosureDeleteView.as_view(),
-        name="closure_delete",
-    ),
     path("equipment/", EquipmentListView.as_view(), name="equipment"),
     path("equipment/new/", EquipmentCreateView.as_view(), name="equipment_new"),
     path("equipment/<int:pk>/", EquipmentUpdateView.as_view(), name="equipment_edit"),
@@ -94,17 +85,6 @@ urlpatterns = [
         "programs/<int:pk>/delete/",
         ProgramDeleteView.as_view(),
         name="program_delete",
-    ),
-    path("announcements/", AnnouncementListView.as_view(), name="announcements"),
-    path(
-        "announcements/<int:pk>/pin/",
-        AnnouncementPinView.as_view(),
-        name="announcement_pin",
-    ),
-    path(
-        "announcements/<int:pk>/delete/",
-        AnnouncementDeleteView.as_view(),
-        name="announcement_delete",
     ),
     path("challenges/", ChallengeListView.as_view(), name="challenges"),
     path("challenges/new/", ChallengeCreateView.as_view(), name="challenge_new"),

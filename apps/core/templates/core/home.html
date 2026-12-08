@@ -1,9 +1,6 @@
 {% extends "base.html" %}
-{% load i18n static %}
-{% block title %}{% trans "Home" %} · UCA Fit{% endblock %}
+{% load i18n %}
+{% block title %}{% trans "My workouts" %} · UCA Fit{% endblock %}
 {% block main %}
   {% include "core/partials/home_content.html" %}
-{% endblock %}
-{% block extra_js %}
-  <script src="{% static 'vendor/chart.umd.min.js' %}" defer></script>
 {% endblock %}

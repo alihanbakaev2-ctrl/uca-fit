@@ -9,7 +9,6 @@ from workouts.active import ActiveWorkoutView
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("i18n/", include("django.conf.urls.i18n")),
     path("accounts/", include("allauth.urls")),
     path("exercises/", include("exercises.urls")),
     path("workout/active/", ActiveWorkoutView.as_view(), name="workout_active"),

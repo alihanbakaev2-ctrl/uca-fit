@@ -24,10 +24,13 @@ from achievements.models import Challenge
 from achievements.services import challenge_card, measure_progress
 from core.mixins import HtmxTemplateMixin, NavMixin
 
+from .models import GymSettings
 from .services import (
+    RULES_BANNER_DISMISSED,
     check_in,
     check_out,
     current_visit,
+    equipment_page,
     gym_page,
     hourly_checkin_chart,
     token_matches,
@@ -41,8 +44,42 @@ class GymIndexView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context.update(gym_page(self.request.user))
+        context.update(gym_page(self.request.user, session=self.request.session))
         return context
+
+
+class GymEquipmentView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
+    """Read-only floor catalog: what's in our gym."""
+
+    template_name = "gym/equipment.html"
+    htmx_template_name = "gym/partials/equipment_content.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(equipment_page())
+        return context
+
+
+class GymRulesView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
+    """Member-facing gym rules from GymSettings."""
+
+    template_name = "gym/rules.html"
+    htmx_template_name = "gym/partials/rules_content.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["settings"] = GymSettings.load()
+        return context
+
+
+class DismissRulesBannerView(LoginRequiredMixin, View):
+    """Remember that this member dismissed the post-onboarding rules banner."""
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        request.session[RULES_BANNER_DISMISSED] = True
+        if request.htmx:
+            return HttpResponse("")
+        return redirect("gym:index")
 
 
 class CrowdChartView(LoginRequiredMixin, View):

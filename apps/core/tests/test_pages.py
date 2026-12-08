@@ -7,7 +7,6 @@ from django.conf import settings
 from django.core.management import call_command
 from django.template.loader import render_to_string
 from django.urls import reverse
-from django.utils.translation import activate, gettext
 
 from accounts.models import User
 
@@ -25,12 +24,12 @@ def _sign_in(client, *, onboarded: bool = True) -> User:
 def test_tabs_render_shell(client):
     _sign_in(client)
     pages = [
-        ("core:home", "UCA Fit"),
+        ("core:home", "My workouts"),
         ("exercises:index", "Filters"),
         ("workouts:index", "No workouts yet"),
         ("workouts:active", "Offline ready"),
         ("tracking:progress", "Training progress"),
-        ("accounts:profile", "Language"),
+        ("accounts:profile", "Theme"),
         ("gym:index", "Campus gyms"),
         ("achievements:index", "Badges and streaks"),
     ]
@@ -41,16 +40,6 @@ def test_tabs_render_shell(client):
         assert b'class="dark"' in response.content
         assert b"x-data" in response.content
         assert snippet.encode() in response.content
-
-
-@pytest.mark.django_db
-def test_home_htmx_returns_partial(client):
-    _sign_in(client)
-    response = client.get(reverse("core:home"), headers={"HX-Request": "true"})
-    assert response.status_code == 200
-    assert b'id="bottom-nav"' not in response.content
-    assert b"Open workouts" in response.content
-    assert "HX-Request" in response.headers["Vary"]
 
 
 @pytest.mark.django_db
@@ -90,24 +79,9 @@ def test_unknown_page_uses_shell(client):
     assert b"Go home" in response.content
 
 
-@pytest.mark.django_db
-def test_russian_navigation(client):
-    _sign_in(client)
-    switched = client.post(reverse("set_language"), {"language": "ru", "next": "/"})
-    assert switched.status_code == 302
-    response = client.get(reverse("core:home"))
-    assert "Главная".encode() in response.content
-    assert "Упражнения".encode() in response.content
-
-
-def test_kyrgyz_is_ready_to_translate():
-    codes = {code for code, _name in settings.LANGUAGES}
-    assert {"en", "ru", "ky"} <= codes
-    activate("ky")
-    try:
-        assert gettext("Offline ready") == "Offline ready"
-    finally:
-        activate("en")
+def test_app_is_english_only():
+    assert settings.LANGUAGE_CODE == "en"
+    assert settings.LANGUAGES == [("en", "English")]
 
 
 def test_seed_command_is_a_placeholder(capsys):

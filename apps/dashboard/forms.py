@@ -10,14 +10,7 @@ from django.utils.translation import gettext_lazy as _
 from achievements.models import Challenge
 from exercises.forms import ExerciseForm
 from exercises.progress import text_items
-from gym.models import (
-    Announcement,
-    GymEquipment,
-    GymHours,
-    GymSettings,
-    PlateInventory,
-    SpecialClosure,
-)
+from gym.models import GymEquipment, GymSettings, PlateInventory
 from workouts.models import Program
 
 FLOOR_TYPES = (
@@ -56,50 +49,6 @@ class GymSettingsForm(forms.ModelForm):
             "welcome_message": forms.Textarea(attrs={**INPUT, "rows": 3}),
             "rules": forms.Textarea(attrs={**INPUT, "rows": 6}),
         }
-
-
-class GymHoursForm(forms.ModelForm):
-    open_time = forms.TimeField(
-        label=_("opens"),
-        required=False,
-        widget=forms.TimeInput(attrs={**INPUT, "type": "time"}, format="%H:%M"),
-        input_formats=["%H:%M", "%H:%M:%S"],
-    )
-    close_time = forms.TimeField(
-        label=_("closes"),
-        required=False,
-        widget=forms.TimeInput(attrs={**INPUT, "type": "time"}, format="%H:%M"),
-        input_formats=["%H:%M", "%H:%M:%S"],
-    )
-
-    class Meta:
-        model = GymHours
-        fields = ("open_time", "close_time", "is_closed")
-
-
-class SpecialClosureForm(forms.ModelForm):
-    date = forms.DateField(
-        label=_("date"),
-        widget=forms.DateInput(attrs={**INPUT, "type": "date"}, format="%Y-%m-%d"),
-        input_formats=["%Y-%m-%d"],
-    )
-    open_time = forms.TimeField(
-        label=_("opens"),
-        required=False,
-        widget=forms.TimeInput(attrs={**INPUT, "type": "time"}, format="%H:%M"),
-        input_formats=["%H:%M", "%H:%M:%S"],
-    )
-    close_time = forms.TimeField(
-        label=_("closes"),
-        required=False,
-        widget=forms.TimeInput(attrs={**INPUT, "type": "time"}, format="%H:%M"),
-        input_formats=["%H:%M", "%H:%M:%S"],
-    )
-
-    class Meta:
-        model = SpecialClosure
-        fields = ("date", "reason", "open_time", "close_time")
-        widgets = {"reason": forms.TextInput(attrs=INPUT)}
 
 
 class GymEquipmentForm(forms.ModelForm):
@@ -225,16 +174,6 @@ class ProgramForm(forms.ModelForm):
             "days_per_week": forms.NumberInput(attrs={**INPUT, "min": 1, "max": 7}),
             "level": forms.Select(attrs=INPUT),
             "goal": forms.Select(attrs=INPUT),
-        }
-
-
-class AnnouncementForm(forms.ModelForm):
-    class Meta:
-        model = Announcement
-        fields = ("title", "body", "pinned")
-        widgets = {
-            "title": forms.TextInput(attrs=INPUT),
-            "body": forms.Textarea(attrs={**INPUT, "rows": 4}),
         }
 
 

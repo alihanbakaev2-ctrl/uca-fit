@@ -46,6 +46,13 @@ def test_anonymous_app_pages_require_login(client):
 
 
 @pytest.mark.django_db
+def test_anonymous_onboarding_requires_login(client):
+    response = client.get(reverse("accounts:onboarding"))
+    assert response.status_code == 302
+    assert reverse("account_login") in response["Location"]
+
+
+@pytest.mark.django_db
 def test_incomplete_profile_is_sent_to_onboarding(client):
     user = User.objects.create_user("new@uca.edu", password="password123")
     client.force_login(user)

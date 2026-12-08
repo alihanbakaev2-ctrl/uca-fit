@@ -5,50 +5,17 @@
     <h1 class="mt-1 text-2xl font-semibold tracking-tight">{% trans "Gym" %}</h1>
   </header>
 
+  {% if show_rules_banner %}
+    {% include "gym/partials/rules_banner.html" %}
+  {% endif %}
+
   {% include "gym/partials/presence.html" %}
 
   <section class="card space-y-2">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Opening hours" %}</h2>
-    {% if hours %}
-      <table class="w-full text-sm">
-        <tbody>
-          {% for row in hours %}
-            <tr class="border-t border-slate-200 dark:border-white/10">
-              <th class="py-2 text-left font-semibold">{{ row.get_day_of_week_display }}</th>
-              <td class="py-2 text-right">
-                {% if row.is_closed or not row.open_time %}
-                  {% trans "Closed" %}
-                {% else %}
-                  {{ row.open_time|time:"H:i" }}–{{ row.close_time|time:"H:i" }}
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    {% else %}
-      <p class="text-muted">{% trans "Hours have not been posted." %}</p>
-    {% endif %}
-  </section>
-
-  <section class="card space-y-2">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Special closures" %}</h2>
-    {% for closure in closures %}
-      <p class="text-sm">
-        <span class="font-semibold">{{ closure.date|date:"M j, Y" }}</span> · {{ closure.reason }}
-        {% if closure.has_custom_hours %}
-          · {{ closure.open_time|time:"H:i" }}–{{ closure.close_time|time:"H:i" }}
-        {% else %}
-          · {% trans "Closed" %}
-        {% endif %}
-      </p>
-    {% empty %}
-      <p class="text-muted">{% trans "No special closures." %}</p>
-    {% endfor %}
-  </section>
-
-  <section class="card space-y-2">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Equipment" %}</h2>
+    <div class="flex items-center justify-between gap-3">
+      <h2 class="text-lg font-semibold tracking-tight">{% trans "Equipment" %}</h2>
+      <a class="text-sm font-semibold text-accent-600 dark:text-accent-400" href="{% url 'gym:equipment' %}">{% trans "What's in our gym" %}</a>
+    </div>
     {% for item in equipment %}
       <p class="text-sm">
         <span class="font-semibold">{{ item.name }}</span>
@@ -66,19 +33,6 @@
       <p class="text-sm">{{ plate.weight_kg }} kg · × {{ plate.count }}</p>
     {% empty %}
       <p class="text-muted">{% trans "No plates listed." %}</p>
-    {% endfor %}
-  </section>
-
-  <section class="space-y-2">
-    <h2 class="text-lg font-semibold tracking-tight">{% trans "Announcements" %}</h2>
-    {% for item in announcements %}
-      <article class="card">
-        {% if item.pinned %}<p class="text-xs font-semibold uppercase tracking-wider text-accent-500">{% trans "Pinned" %}</p>{% endif %}
-        <h3 class="font-semibold">{{ item.title }}</h3>
-        <p class="text-muted mt-1">{{ item.body }}</p>
-      </article>
-    {% empty %}
-      <p class="text-muted">{% trans "No announcements." %}</p>
     {% endfor %}
   </section>
 

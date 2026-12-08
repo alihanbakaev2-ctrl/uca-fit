@@ -51,7 +51,7 @@ class OnboardingView(LoginRequiredMixin, View):
     """Five HTMX steps, then a program recommendation."""
 
     def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
-        if _completed(request):
+        if request.user.is_authenticated and _completed(request):
             return redirect("core:home")
         return super().dispatch(request, *args, **kwargs)
 

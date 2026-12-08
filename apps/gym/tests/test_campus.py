@@ -1,4 +1,4 @@
-"""Crowd estimate, special closures, and the entrance QR."""
+"""Crowd estimate and the entrance QR."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from django.utils import timezone
 
 from accounts.models import User
 from achievements.models import Challenge, ChallengeMetric, ChallengeParticipant
-from gym.models import CheckIn, GymHours, GymSettings, SpecialClosure
-from gym.services import BUSY, MODERATE, QUIET, crowd_label, crowd_snapshot, gym_status
+from gym.models import CheckIn, GymSettings
+from gym.services import BUSY, MODERATE, QUIET, crowd_label, crowd_snapshot
 from tracking.models import WorkoutSession
 
 
@@ -78,30 +78,6 @@ def test_crowd_says_capacity_is_unset_when_the_gym_has_no_number():
     snapshot = crowd_snapshot()
     assert snapshot["capacity"] is None
     assert snapshot["level"] == "unset"
-
-
-@pytest.mark.django_db
-def test_special_closure_closes_the_day_and_custom_hours_replace_the_week():
-    today = timezone.localdate()
-    GymHours.objects.create(
-        day_of_week=today.weekday(),
-        open_time=time(7, 0),
-        close_time=time(22, 0),
-    )
-    SpecialClosure.objects.create(date=today, reason="Campus holiday")
-    closed = gym_status()
-    assert closed["is_open"] is False
-    assert closed["closure"].reason == "Campus holiday"
-
-    SpecialClosure.objects.filter(date=today).update(
-        open_time=time(18, 0),
-        close_time=time(20, 0),
-    )
-    morning = timezone.make_aware(datetime.combine(today, time(9, 0)))
-    status = gym_status(morning)
-    assert status["is_open"] is False
-    assert status["opens_later"] is True
-    assert status["open_time"] == time(18, 0)
 
 
 @pytest.mark.django_db

@@ -4,15 +4,7 @@ from __future__ import annotations
 
 from django.contrib import admin
 
-from .models import (
-    Announcement,
-    CheckIn,
-    GymEquipment,
-    GymHours,
-    GymSettings,
-    PlateInventory,
-    SpecialClosure,
-)
+from .models import CheckIn, GymEquipment, GymSettings, PlateInventory
 
 
 @admin.register(GymSettings)
@@ -26,22 +18,6 @@ class GymSettingsAdmin(admin.ModelAdmin):
         return False
 
 
-@admin.register(GymHours)
-class GymHoursAdmin(admin.ModelAdmin):
-    list_display = ("day_of_week", "open_time", "close_time", "is_closed")
-    list_filter = ("is_closed", "day_of_week")
-    search_fields = ("=day_of_week",)
-    ordering = ("day_of_week",)
-
-
-@admin.register(SpecialClosure)
-class SpecialClosureAdmin(admin.ModelAdmin):
-    list_display = ("date", "reason", "open_time", "close_time")
-    search_fields = ("reason",)
-    date_hierarchy = "date"
-    ordering = ("date",)
-
-
 @admin.register(GymEquipment)
 class GymEquipmentAdmin(admin.ModelAdmin):
     list_display = ("name", "equipment_type", "quantity", "is_available")
@@ -53,16 +29,6 @@ class GymEquipmentAdmin(admin.ModelAdmin):
 class PlateInventoryAdmin(admin.ModelAdmin):
     list_display = ("weight_kg", "count")
     ordering = ("-weight_kg",)
-
-
-@admin.register(Announcement)
-class AnnouncementAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "created_at", "pinned")
-    list_filter = ("pinned", "created_at")
-    search_fields = ("title", "body", "author__email")
-    autocomplete_fields = ("author",)
-    list_select_related = ("author",)
-    date_hierarchy = "created_at"
 
 
 @admin.register(CheckIn)
