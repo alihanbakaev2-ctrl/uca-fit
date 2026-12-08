@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n static %}
 <div
   id="exercise-library"
   class="stack"
@@ -6,9 +6,9 @@
   x-init="layout = localStorage.getItem('uca-exercise-layout') === 'list' ? 'list' : 'grid'"
   :class="layout === 'list' ? 'is-list' : 'is-grid'"
 >
-  <div class="flex items-center justify-between gap-3">
-    <h1 class="page-title">{% trans "Exercises" %}</h1>
-    <div class="flex items-center gap-2">
+  <header class="flex items-start justify-between gap-3">
+    <h1 class="page-title mb-0">{% trans "Exercises" %}</h1>
+    <div class="flex items-center gap-3">
       <a class="btn btn-secondary" href="{% url 'exercises:favorites' %}">{% trans "Favorites" %}</a>
       <a
         class="btn btn-primary grid h-12 w-12 shrink-0 place-items-center p-0 text-xl leading-none"
@@ -16,7 +16,8 @@
         aria-label="{% trans 'Create custom exercise' %}"
       >+</a>
     </div>
-  </div>
+  </header>
+
   <div class="segment-bar" role="tablist" aria-label="{% trans 'Exercises' %}">
     <a
       class="segment"
@@ -41,18 +42,38 @@
   </div>
 
   {% if active_group %}
-    <a
-      class="inline-flex items-center gap-2 text-sm font-semibold text-primary-600 dark:text-primary-300"
-      href="{% url 'exercises:index' %}?tab={{ library_tab }}"
-      hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
-      hx-target="#exercise-library"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-    >
-      <span aria-hidden="true">←</span>
-      {% trans "Exercises" %}
-    </a>
-    <h2 class="section-title">{{ active_group.label }}</h2>
+    <header class="muscle-group-header">
+      <a
+        class="muscle-group-back"
+        href="{% url 'exercises:index' %}?tab={{ library_tab }}"
+        hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
+        hx-target="#exercise-library"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        aria-label="{% trans 'Back to exercises' %}"
+      >←</a>
+      <span class="muscle-emblem !h-10 !w-10 shrink-0">
+        {% if active_group.has_image %}
+          <img
+            class="muscle-emblem-img !h-10 !w-10"
+            src="{% static active_group.image %}"
+            alt=""
+            width="256"
+            height="256"
+            loading="lazy"
+            decoding="async"
+          >
+        {% else %}
+          {% include "components/icon.html" with name=active_group.icon icon_class="h-6 w-6" %}
+        {% endif %}
+      </span>
+      <div class="min-w-0">
+        <h2 class="muscle-tile-title">{{ active_group.label }}</h2>
+        <p class="muscle-tile-meta">
+          {% blocktrans count counter=page_obj.paginator.count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
+        </p>
+      </div>
+    </header>
   {% endif %}
 
   <form
@@ -65,23 +86,25 @@
     {% if active_group %}
       <input type="hidden" name="muscle" value="{{ active_group.value }}" class="chip-input">
     {% endif %}
-    <label class="sr-only" for="exercise-search">{% trans "Search exercises" %}</label>
-    <input
-      id="exercise-search"
-      class="input"
-      type="search"
-      name="q"
-      value="{{ query }}"
-      placeholder="{% if active_group %}{% blocktrans with group=active_group.label %}Search {{ group }}{% endblocktrans %}{% else %}{% trans 'Search exercises' %}{% endif %}"
-      autocomplete="off"
-      hx-get="{% url 'exercises:index' %}"
-      hx-trigger="keyup changed delay:300ms"
-      hx-target="#exercise-library"
-      hx-swap="outerHTML"
-      hx-push-url="true"
-      hx-include=".chip-input"
-      hx-indicator="#results-skeleton"
-    >
+    <div class="search-field mb-0">
+      <label class="sr-only" for="exercise-search">{% trans "Search exercises" %}</label>
+      <input
+        id="exercise-search"
+        class="input"
+        type="search"
+        name="q"
+        value="{{ query }}"
+        placeholder="{% if active_group %}{% blocktrans with group=active_group.label %}Search {{ group }}{% endblocktrans %}{% else %}{% trans 'Search exercises' %}{% endif %}"
+        autocomplete="off"
+        hx-get="{% url 'exercises:index' %}"
+        hx-trigger="keyup changed delay:300ms"
+        hx-target="#exercise-library"
+        hx-swap="outerHTML"
+        hx-push-url="true"
+        hx-include=".chip-input"
+        hx-indicator="#results-skeleton"
+      >
+    </div>
     {% if active_group and filter_groups %}
       {% for group in filter_groups %}
         <div class="flex gap-2 overflow-x-auto pb-1" hx-get="{% url 'exercises:index' %}" hx-trigger="change from:.chip-input" hx-target="#exercise-library" hx-swap="outerHTML" hx-push-url="true" hx-include="#exercise-filters" hx-indicator="#results-skeleton">
@@ -98,22 +121,34 @@
 
   {% if show_landing %}
     {% if muscle_groups %}
-      <div class="grid grid-cols-2 gap-4">
+      <div class="card-grid grid-cols-2">
         {% for group in muscle_groups %}
           <a
-            class="card flex min-h-28 flex-col justify-between gap-3 transition active:scale-[0.99]"
+            class="muscle-tile"
             href="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
             hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
             hx-target="#exercise-library"
             hx-swap="outerHTML"
             hx-push-url="true"
           >
-            <span class="grid h-11 w-11 place-items-center rounded-2xl bg-primary-500/10 text-primary-600 dark:text-primary-100">
-              {% include "components/icon.html" with name=group.icon icon_class="h-6 w-6" %}
+            <span class="muscle-emblem">
+              {% if group.has_image %}
+                <img
+                  class="muscle-emblem-img"
+                  src="{% static group.image %}"
+                  alt=""
+                  width="256"
+                  height="256"
+                  loading="lazy"
+                  decoding="async"
+                >
+              {% else %}
+                {% include "components/icon.html" with name=group.icon icon_class="h-12 w-12" %}
+              {% endif %}
             </span>
             <span>
-              <span class="block section-title">{{ group.label }}</span>
-              <span class="body-text">
+              <span class="muscle-tile-title block">{{ group.label }}</span>
+              <span class="muscle-tile-meta">
                 {% blocktrans count counter=group.count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
               </span>
             </span>

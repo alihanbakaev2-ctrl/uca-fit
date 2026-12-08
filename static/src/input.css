@@ -28,6 +28,12 @@
   --color-panel: #141c2f;
   --font-sans: "Segoe UI", ui-sans-serif, system-ui, sans-serif;
   --radius-card: 1.25rem;
+  --spacing-page-x: 1rem;
+  --spacing-page-top: 1.25rem;
+  --spacing-page-bottom: 6rem;
+  --spacing-section: 1rem;
+  --spacing-card-gap: 0.75rem;
+  --spacing-grid: 0.75rem;
 }
 
 @layer base {
@@ -50,24 +56,44 @@
 }
 
 @layer components {
+  .page {
+    @apply flex-1 px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))];
+  }
+
+  .page-header {
+    @apply mb-5;
+  }
+
   .page-title {
-    @apply text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50;
+    @apply mb-1 text-[1.75rem] font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-50;
+  }
+
+  .page-subtitle {
+    @apply text-sm leading-5 text-slate-600 dark:text-slate-400;
   }
 
   .section-title {
-    @apply text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50;
+    @apply text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50;
+  }
+
+  .card-title {
+    @apply text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50;
   }
 
   .body-text {
-    @apply text-sm leading-6 text-slate-600 dark:text-slate-400;
+    @apply text-sm leading-5 text-slate-600 dark:text-slate-400;
   }
 
   .stack {
-    @apply space-y-5;
+    @apply space-y-4;
   }
 
   .stack-sm {
     @apply space-y-3;
+  }
+
+  .card-grid {
+    @apply grid gap-3;
   }
 
   .btn {
@@ -82,12 +108,28 @@
     @apply bg-slate-200 text-slate-900 hover:bg-slate-300 dark:bg-white/10 dark:text-slate-100 dark:hover:bg-white/15;
   }
 
+  .btn-danger {
+    @apply min-h-12 bg-transparent px-2 text-sm font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400 dark:hover:bg-red-500/10;
+  }
+
+  .btn-row {
+    @apply mt-4 flex flex-wrap items-center gap-3;
+  }
+
+  .btn-row-tight {
+    @apply flex flex-wrap items-center gap-2;
+  }
+
   .card {
     @apply rounded-[var(--radius-card)] border border-slate-200/80 bg-white p-5 shadow-none dark:border-white/10 dark:bg-panel;
   }
 
+  .card-body {
+    @apply flex flex-col gap-3;
+  }
+
   .text-muted {
-    @apply text-sm leading-6 text-slate-600 dark:text-slate-400;
+    @apply text-sm leading-5 text-slate-600 dark:text-slate-400;
   }
 
   .text-muted a {
@@ -96,6 +138,10 @@
 
   .input {
     @apply min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-3 text-base text-slate-900 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/30 dark:border-white/15 dark:bg-ink dark:text-slate-100;
+  }
+
+  .search-field {
+    @apply mb-4;
   }
 
   .logger-input {
@@ -206,10 +252,38 @@
     @apply sr-only;
   }
 
+  .muscle-tile {
+    @apply flex min-h-[7.5rem] flex-col justify-between gap-3 rounded-[var(--radius-card)] border border-slate-200/80 bg-white p-5 shadow-none transition active:scale-[0.98] dark:border-white/10 dark:bg-panel;
+  }
+
+  .muscle-emblem {
+    @apply grid h-16 w-16 place-items-center rounded-2xl bg-primary-500/15 text-primary-600 dark:text-primary-200;
+  }
+
+  .muscle-emblem-img {
+    @apply h-12 w-12 object-contain;
+  }
+
+  .muscle-tile-title {
+    @apply text-[17px] font-semibold tracking-tight text-slate-900 dark:text-slate-50;
+  }
+
+  .muscle-tile-meta {
+    @apply text-[13px] text-slate-600 dark:text-slate-400;
+  }
+
+  .muscle-group-header {
+    @apply flex items-center gap-3;
+  }
+
+  .muscle-group-back {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-primary-600 dark:text-primary-300;
+  }
+
   .exercise-cards {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
+    gap: 0.75rem;
   }
 
   .is-list .exercise-cards {
@@ -256,7 +330,7 @@
   }
 
   .segment[aria-selected="true"] {
-    @apply bg-primary-500 text-white;
+    @apply bg-primary-500 text-white shadow-sm;
   }
 
   .day-cell {

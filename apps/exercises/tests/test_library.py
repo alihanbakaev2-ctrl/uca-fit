@@ -16,7 +16,7 @@ from exercises.models import (
     FavoriteExercise,
     Muscle,
 )
-from exercises.queries import search_q, trigram_available
+from exercises.queries import LIBRARY_GROUPS, search_q, trigram_available
 from exercises.views import PAGE_SIZE
 from tracking.models import SessionSet, WorkoutSession
 from workouts.models import TemplateExercise, WorkoutTemplate
@@ -47,6 +47,53 @@ def _sign_in(client, email: str = "member@uca.edu") -> User:
     user = _user(email)
     client.force_login(user)
     return user
+
+
+def test_library_groups_cover_every_muscle():
+    group_values = {group.value for group in LIBRARY_GROUPS}
+    assert set(Muscle.values) <= group_values
+
+
+def test_library_groups_each_have_an_image_key():
+    for group in LIBRARY_GROUPS:
+        assert group.image == f"img/muscles/{group.value}.png"
+        assert group.icon
+        assert group.label
+
+
+@pytest.mark.django_db
+def test_landing_renders_when_muscle_emblems_are_missing(client, tmp_path, settings):
+    settings.STATICFILES_DIRS = [tmp_path]
+    _sign_in(client)
+    _exercise()
+
+    landing = client.get(reverse("exercises:index"))
+    assert landing.status_code == 200
+    assert b"Chest" in landing.content
+    assert b"muscle=chest" in landing.content
+    assert b"muscle-emblem" in landing.content
+    assert b"muscle-hero" not in landing.content
+    assert b"img/muscles/chest.png" not in landing.content
+
+
+
+@pytest.mark.django_db
+def test_forearms_tile_lists_forearm_exercises(client):
+    _sign_in(client)
+    curl = _exercise(
+        name="EZ-Bar Reverse Curl",
+        primary_muscle=Muscle.FOREARMS,
+        equipment_type="barbell",
+    )
+
+    landing = client.get(reverse("exercises:index"))
+    assert landing.status_code == 200
+    assert b"Forearms" in landing.content
+    assert b"muscle=forearms" in landing.content
+
+    group = client.get(reverse("exercises:index"), {"muscle": "forearms"})
+    assert group.status_code == 200
+    assert curl.name.encode() in group.content
 
 
 @pytest.mark.django_db

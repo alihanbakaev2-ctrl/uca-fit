@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from django.contrib.staticfiles import finders
 from django.db import Error as DatabaseError
 from django.db import connection
 from django.db.models import CharField, Count, Q, QuerySet, TextField
@@ -38,24 +41,55 @@ _ALLOWED = {
     "equipment": set(EquipmentType.values),
 }
 
-# Landing tiles: value, English label, icon name.
+
+@dataclass(frozen=True, slots=True)
+class LibraryGroup:
+    """One muscle/cardio tile on the exercise library landing page."""
+
+    value: str
+    label: str
+    icon: str
+    image: str
+
+
 LIBRARY_GROUPS = (
-    ("chest", "Chest", "chest"),
-    ("back", "Back", "back"),
-    ("shoulders", "Shoulders", "shoulders"),
-    ("biceps", "Biceps", "biceps"),
-    ("triceps", "Triceps", "triceps"),
-    ("quadriceps", "Quads", "quads"),
-    ("hamstrings", "Hamstrings", "hamstrings"),
-    ("glutes", "Glutes", "glutes"),
-    ("calves", "Calves", "calves"),
-    ("core", "Core", "core"),
-    ("full_body", "Full body", "full_body"),
-    ("cardio", "Cardio", "cardio"),
+    LibraryGroup("chest", "Chest", "chest", "img/muscles/chest.png"),
+    LibraryGroup("back", "Back", "back", "img/muscles/back.png"),
+    LibraryGroup("shoulders", "Shoulders", "shoulders", "img/muscles/shoulders.png"),
+    LibraryGroup("biceps", "Biceps", "biceps", "img/muscles/biceps.png"),
+    LibraryGroup("triceps", "Triceps", "triceps", "img/muscles/triceps.png"),
+    LibraryGroup("forearms", "Forearms", "forearms", "img/muscles/forearms.png"),
+    LibraryGroup("quadriceps", "Quads", "quads", "img/muscles/quadriceps.png"),
+    LibraryGroup(
+        "hamstrings", "Hamstrings", "hamstrings", "img/muscles/hamstrings.png"
+    ),
+    LibraryGroup("glutes", "Glutes", "glutes", "img/muscles/glutes.png"),
+    LibraryGroup("calves", "Calves", "calves", "img/muscles/calves.png"),
+    LibraryGroup("core", "Core", "core", "img/muscles/core.png"),
+    LibraryGroup("full_body", "Full body", "full_body", "img/muscles/full_body.png"),
+    LibraryGroup("cardio", "Cardio", "cardio", "img/muscles/cardio.png"),
 )
 
-_GROUP_LABELS = {value: _(label) for value, label, _icon in LIBRARY_GROUPS}
-_GROUP_ICONS = {value: icon for value, _label, icon in LIBRARY_GROUPS}
+_GROUPS_BY_VALUE = {group.value: group for group in LIBRARY_GROUPS}
+
+
+def muscle_image_exists(image: str) -> bool:
+    """True when the muscle emblem PNG is present under the project static tree."""
+
+    return finders.find(image) is not None
+
+
+def group_media(value: str) -> dict:
+    """Icon + optional static emblem path for a library group."""
+
+    group = _GROUPS_BY_VALUE.get(value)
+    if group is None:
+        return {"icon": "dumbbell", "image": "", "has_image": False}
+    return {
+        "icon": group.icon,
+        "image": group.image,
+        "has_image": bool(group.image) and muscle_image_exists(group.image),
+    }
 
 
 def library_exercises(user, tab: str) -> QuerySet[Exercise]:
@@ -86,9 +120,7 @@ def apply_filters(
     queryset: QuerySet[Exercise], params: QueryDict
 ) -> QuerySet[Exercise]:
     muscles = [
-        value
-        for value in params.getlist("muscle")
-        if value in _ALLOWED["muscle"]
+        value for value in params.getlist("muscle") if value in _ALLOWED["muscle"]
     ]
     if "cardio" in muscles:
         queryset = queryset.filter(category=ExerciseCategory.CARDIO)
@@ -97,9 +129,7 @@ def apply_filters(
         if real:
             queryset = queryset.filter(primary_muscle__in=real)
     equipment = [
-        value
-        for value in params.getlist("equipment")
-        if value in _ALLOWED["equipment"]
+        value for value in params.getlist("equipment") if value in _ALLOWED["equipment"]
     ]
     if equipment:
         queryset = queryset.filter(equipment_type__in=equipment)
@@ -116,12 +146,16 @@ def selected_group(params: QueryDict) -> dict | None:
     """Active muscle/cardio group from ?muscle=, if any."""
 
     muscle = params.get("muscle") or ""
-    if muscle not in _GROUP_LABELS:
+    group = _GROUPS_BY_VALUE.get(muscle)
+    if group is None:
         return None
+    media = group_media(muscle)
     return {
-        "value": muscle,
-        "label": _GROUP_LABELS[muscle],
-        "icon": _GROUP_ICONS[muscle],
+        "value": group.value,
+        "label": _(group.label),
+        "icon": media["icon"],
+        "image": media["image"],
+        "has_image": media["has_image"],
     }
 
 
@@ -135,16 +169,22 @@ def muscle_group_tiles(queryset: QuerySet[Exercise]) -> list[dict]:
     )
     cardio_count = queryset.filter(category=ExerciseCategory.CARDIO).count()
     tiles = []
-    for value, label, icon in LIBRARY_GROUPS:
-        total = cardio_count if value == "cardio" else muscle_counts.get(value, 0)
+    for group in LIBRARY_GROUPS:
+        total = (
+            cardio_count
+            if group.value == "cardio"
+            else muscle_counts.get(group.value, 0)
+        )
         if total <= 0:
             continue
         tiles.append(
             {
-                "value": value,
-                "label": _(label),
+                "value": group.value,
+                "label": _(group.label),
                 "count": total,
-                "icon": icon,
+                "icon": group.icon,
+                "image": group.image,
+                "has_image": muscle_image_exists(group.image),
             }
         )
     return tiles
