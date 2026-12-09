@@ -10,8 +10,10 @@
         class="aspect-video w-full rounded-3xl bg-black"
         controls
         playsinline
+        muted
+        loop
+        autoplay
         preload="metadata"
-        loading="lazy"
         {% if exercise.thumbnail %}poster="{{ exercise.thumbnail.url }}"{% elif exercise.image %}poster="{{ exercise.image.url }}"{% endif %}
         src="{{ exercise.video_file.url }}"
       ></video>

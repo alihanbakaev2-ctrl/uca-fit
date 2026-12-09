@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from django.contrib.staticfiles import finders
 from django.db import Error as DatabaseError
 from django.db import connection
 from django.db.models import CharField, Count, Q, QuerySet, TextField
@@ -53,43 +52,33 @@ class LibraryGroup:
 
 
 LIBRARY_GROUPS = (
-    LibraryGroup("chest", "Chest", "chest", "img/muscles/chest.png"),
-    LibraryGroup("back", "Back", "back", "img/muscles/back.png"),
-    LibraryGroup("shoulders", "Shoulders", "shoulders", "img/muscles/shoulders.png"),
-    LibraryGroup("biceps", "Biceps", "biceps", "img/muscles/biceps.png"),
-    LibraryGroup("triceps", "Triceps", "triceps", "img/muscles/triceps.png"),
-    LibraryGroup("forearms", "Forearms", "forearms", "img/muscles/forearms.png"),
-    LibraryGroup("quadriceps", "Quads", "quads", "img/muscles/quadriceps.png"),
+    LibraryGroup("chest", "Chest", "chest", "img/muscles/chest.svg"),
+    LibraryGroup("back", "Back", "back", "img/muscles/back.svg"),
+    LibraryGroup("shoulders", "Shoulders", "shoulders", "img/muscles/shoulders.svg"),
+    LibraryGroup("biceps", "Biceps", "biceps", "img/muscles/biceps.svg"),
+    LibraryGroup("triceps", "Triceps", "triceps", "img/muscles/triceps.svg"),
+    LibraryGroup("forearms", "Forearms", "forearms", "img/muscles/forearms.svg"),
+    LibraryGroup("quadriceps", "Quads", "quads", "img/muscles/quadriceps.svg"),
     LibraryGroup(
-        "hamstrings", "Hamstrings", "hamstrings", "img/muscles/hamstrings.png"
+        "hamstrings", "Hamstrings", "hamstrings", "img/muscles/hamstrings.svg"
     ),
-    LibraryGroup("glutes", "Glutes", "glutes", "img/muscles/glutes.png"),
-    LibraryGroup("calves", "Calves", "calves", "img/muscles/calves.png"),
-    LibraryGroup("core", "Core", "core", "img/muscles/core.png"),
-    LibraryGroup("full_body", "Full body", "full_body", "img/muscles/full_body.png"),
-    LibraryGroup("cardio", "Cardio", "cardio", "img/muscles/cardio.png"),
+    LibraryGroup("glutes", "Glutes", "glutes", "img/muscles/glutes.svg"),
+    LibraryGroup("calves", "Calves", "calves", "img/muscles/calves.svg"),
+    LibraryGroup("core", "Core", "core", "img/muscles/core.svg"),
+    LibraryGroup("full_body", "Full body", "full_body", "img/muscles/full_body.svg"),
+    LibraryGroup("cardio", "Cardio", "cardio", "img/muscles/cardio.svg"),
 )
 
 _GROUPS_BY_VALUE = {group.value: group for group in LIBRARY_GROUPS}
 
 
-def muscle_image_exists(image: str) -> bool:
-    """True when the muscle emblem PNG is present under the project static tree."""
-
-    return finders.find(image) is not None
-
-
 def group_media(value: str) -> dict:
-    """Icon + optional static emblem path for a library group."""
+    """Icon + static emblem path for a library group."""
 
     group = _GROUPS_BY_VALUE.get(value)
     if group is None:
-        return {"icon": "dumbbell", "image": "", "has_image": False}
-    return {
-        "icon": group.icon,
-        "image": group.image,
-        "has_image": bool(group.image) and muscle_image_exists(group.image),
-    }
+        return {"icon": "dumbbell", "image": ""}
+    return {"icon": group.icon, "image": group.image}
 
 
 def library_exercises(user, tab: str) -> QuerySet[Exercise]:
@@ -155,7 +144,6 @@ def selected_group(params: QueryDict) -> dict | None:
         "label": _(group.label),
         "icon": media["icon"],
         "image": media["image"],
-        "has_image": media["has_image"],
     }
 
 
@@ -184,7 +172,6 @@ def muscle_group_tiles(queryset: QuerySet[Exercise]) -> list[dict]:
                 "count": total,
                 "icon": group.icon,
                 "image": group.image,
-                "has_image": muscle_image_exists(group.image),
             }
         )
     return tiles

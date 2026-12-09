@@ -56,14 +56,13 @@ def test_library_groups_cover_every_muscle():
 
 def test_library_groups_each_have_an_image_key():
     for group in LIBRARY_GROUPS:
-        assert group.image == f"img/muscles/{group.value}.png"
+        assert group.image == f"img/muscles/{group.value}.svg"
         assert group.icon
         assert group.label
 
 
 @pytest.mark.django_db
-def test_landing_renders_when_muscle_emblems_are_missing(client, tmp_path, settings):
-    settings.STATICFILES_DIRS = [tmp_path]
+def test_landing_tiles_use_anatomy_emblems(client):
     _sign_in(client)
     _exercise()
 
@@ -71,9 +70,10 @@ def test_landing_renders_when_muscle_emblems_are_missing(client, tmp_path, setti
     assert landing.status_code == 200
     assert b"Chest" in landing.content
     assert b"muscle=chest" in landing.content
-    assert b"muscle-emblem" in landing.content
+    assert b"img/muscles/chest.svg" in landing.content
+    assert b'h-[112px]' in landing.content
     assert b"muscle-hero" not in landing.content
-    assert b"img/muscles/chest.png" not in landing.content
+    assert b"muscle-emblem" not in landing.content
 
 
 
@@ -145,6 +145,8 @@ def test_muscle_group_lists_only_that_group_with_equipment_chips(client):
     muscle = client.get(reverse("exercises:index"), {"muscle": "quadriceps"})
     assert muscle.status_code == 200
     assert b"Quads" in muscle.content
+    assert b"img/muscles/quadriceps.svg" in muscle.content
+    assert b'h-[72px]' in muscle.content
     assert squat.name.encode() in muscle.content
     assert bench.name.encode() not in muscle.content
     assert row.name.encode() not in muscle.content

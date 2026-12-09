@@ -42,9 +42,9 @@
   </div>
 
   {% if active_group %}
-    <header class="muscle-group-header">
+    <header class="flex items-center gap-3">
       <a
-        class="muscle-group-back"
+        class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-primary-600 dark:text-primary-300"
         href="{% url 'exercises:index' %}?tab={{ library_tab }}"
         hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
         hx-target="#exercise-library"
@@ -52,27 +52,20 @@
         hx-push-url="true"
         aria-label="{% trans 'Back to exercises' %}"
       >←</a>
-      <span class="muscle-emblem !h-10 !w-10 shrink-0">
-        {% if active_group.has_image %}
-          <img
-            class="muscle-emblem-img !h-10 !w-10"
-            src="{% static active_group.image %}"
-            alt=""
-            width="256"
-            height="256"
-            loading="lazy"
-            decoding="async"
-          >
-        {% else %}
-          {% include "components/icon.html" with name=active_group.icon icon_class="h-6 w-6" %}
-        {% endif %}
-      </span>
-      <div class="min-w-0">
-        <h2 class="muscle-tile-title">{{ active_group.label }}</h2>
-        <p class="muscle-tile-meta">
+      <div class="min-w-0 flex-1">
+        <h2 class="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">{{ active_group.label }}</h2>
+        <p class="text-sm text-slate-600 dark:text-slate-400">
           {% blocktrans count counter=page_obj.paginator.count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
         </p>
       </div>
+      <img
+        class="h-[72px] w-auto shrink-0 object-contain"
+        src="{% static active_group.image %}"
+        alt=""
+        height="72"
+        loading="lazy"
+        decoding="async"
+      >
     </header>
   {% endif %}
 
@@ -121,37 +114,33 @@
 
   {% if show_landing %}
     {% if muscle_groups %}
-      <div class="card-grid grid-cols-2">
+      <div class="grid grid-cols-2 gap-3">
         {% for group in muscle_groups %}
           <a
-            class="muscle-tile"
+            class="card flex h-36 flex-row items-stretch justify-between overflow-hidden rounded-2xl p-4 transition active:scale-[0.98]"
             href="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
             hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
             hx-target="#exercise-library"
             hx-swap="outerHTML"
             hx-push-url="true"
           >
-            <span class="muscle-emblem">
-              {% if group.has_image %}
-                <img
-                  class="muscle-emblem-img"
-                  src="{% static group.image %}"
-                  alt=""
-                  width="256"
-                  height="256"
-                  loading="lazy"
-                  decoding="async"
-                >
-              {% else %}
-                {% include "components/icon.html" with name=group.icon icon_class="h-12 w-12" %}
-              {% endif %}
-            </span>
-            <span>
-              <span class="muscle-tile-title block">{{ group.label }}</span>
-              <span class="muscle-tile-meta">
-                {% blocktrans count counter=group.count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
-              </span>
-            </span>
+            <div class="flex min-w-0 flex-col justify-between">
+              <div>
+                <span class="block text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">{{ group.label }}</span>
+                <span class="mt-1 block text-sm text-slate-600 dark:text-slate-400">
+                  {% blocktrans count counter=group.count %}{{ counter }} exercise{% plural %}{{ counter }} exercises{% endblocktrans %}
+                </span>
+              </div>
+              <span class="text-lg leading-none text-slate-400 dark:text-slate-500" aria-hidden="true">›</span>
+            </div>
+            <img
+              class="h-[112px] w-auto shrink-0 self-center object-contain"
+              src="{% static group.image %}"
+              alt=""
+              height="112"
+              loading="lazy"
+              decoding="async"
+            >
           </a>
         {% endfor %}
       </div>

@@ -30,8 +30,8 @@ def test_tabs_render_shell(client):
         ("workouts:active", "Offline ready"),
         ("tracking:progress", "Training progress"),
         ("accounts:profile", "Theme"),
-        ("gym:index", "Campus gyms"),
-        ("achievements:index", "Badges and streaks"),
+        ("gym:index", "What's in our gym"),
+        ("achievements:index", "Achievements"),
     ]
     for name, snippet in pages:
         response = client.get(reverse(name))
