@@ -107,6 +107,11 @@ class Profile(models.Model):
         validators=[MinValueValidator(10), MaxValueValidator(240)],
     )
     onboarding_completed = models.BooleanField(_("onboarding completed"), default=False)
+    privacy_accepted_at = models.DateTimeField(
+        _("privacy notice accepted at"),
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         verbose_name = _("profile")

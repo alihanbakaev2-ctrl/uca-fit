@@ -19,7 +19,7 @@ class OnboardingRequiredMiddleware:
         "/static/",
         "/media/",
     )
-    EXEMPT_PATHS = {"/manifest.webmanifest", "/sw.js"}
+    EXEMPT_PATHS = {"/manifest.webmanifest", "/sw.js", "/privacy/"}
 
     def __init__(self, get_response):
         self.get_response = get_response

@@ -54,6 +54,7 @@ def test_signup_accepts_the_configured_domain(client):
                 "email": "student@uca.edu",
                 "password1": PASSWORD,
                 "password2": PASSWORD,
+                "privacy_notice": "on",
             },
         )
     assert response.status_code == 302

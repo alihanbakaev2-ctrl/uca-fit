@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import HttpRequest, HttpResponse
 from django.views.generic import TemplateView
@@ -22,6 +23,18 @@ class HomeView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["workouts"] = mine_templates(self.request.user).order_by("-pk")
+        return context
+
+
+# The privacy notice text must be reviewed by UCA before launch.
+class PrivacyView(TemplateView):
+    """Public notice of what UCA Fit stores and who can see it."""
+
+    template_name = "core/privacy.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["privacy_contact_email"] = settings.PRIVACY_CONTACT_EMAIL
         return context
 
 

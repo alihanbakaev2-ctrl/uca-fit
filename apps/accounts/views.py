@@ -5,8 +5,10 @@ from __future__ import annotations
 from typing import Any
 
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import HttpRequest, HttpResponse
+from django.core.serializers.json import DjangoJSONEncoder
+from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -20,12 +22,14 @@ from tracking.models import BodyMetric
 from workouts.services import recommend_program, start_program
 
 from .forms import (
+    DeleteAccountForm,
     OnboardingBodyForm,
     OnboardingExperienceForm,
     OnboardingGoalForm,
     OnboardingNameForm,
     OnboardingScheduleForm,
 )
+from .member_data import delete_member_account, export_member_data
 from .models import Profile
 
 SESSION_STEP = "onboarding_step"
@@ -45,6 +49,38 @@ class ProfileView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView)
     template_name = "accounts/profile.html"
     htmx_template_name = "accounts/partials/profile_content.html"
     nav_item = "profile"
+
+
+class DownloadDataView(LoginRequiredMixin, View):
+    """JSON export of this member's workouts and measurements."""
+
+    def get(self, request: HttpRequest) -> JsonResponse:
+        response = JsonResponse(
+            export_member_data(request.user),
+            encoder=DjangoJSONEncoder,
+        )
+        response["Content-Disposition"] = 'attachment; filename="uca-fit-data.json"'
+        return response
+
+
+class DeleteAccountView(LoginRequiredMixin, View):
+    """Ask for the password, then erase the member and their data."""
+
+    def get(self, request: HttpRequest) -> HttpResponse:
+        return render(
+            request,
+            "accounts/delete_account.html",
+            {"form": DeleteAccountForm(request.user)},
+        )
+
+    def post(self, request: HttpRequest) -> HttpResponse:
+        form = DeleteAccountForm(request.user, request.POST)
+        if not form.is_valid():
+            return render(request, "accounts/delete_account.html", {"form": form})
+        user = request.user
+        logout(request)
+        delete_member_account(user)
+        return redirect("account_login")
 
 
 class OnboardingView(LoginRequiredMixin, View):

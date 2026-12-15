@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from allauth.account.forms import SignupForm
 from django import forms
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from core.choices import ExperienceLevel, Goal
@@ -10,6 +12,40 @@ from core.choices import ExperienceLevel, Goal
 from .models import Profile
 
 _INPUT = {"class": "input"}
+
+
+class CampusSignupForm(SignupForm):
+    """Signup requires an unticked privacy acknowledgement."""
+
+    privacy_notice = forms.BooleanField(
+        label=_("I have read the privacy notice"),
+        required=True,
+    )
+    field_order = ["email", "password1", "password2", "privacy_notice"]
+
+    def save(self, request):
+        user = super().save(request)
+        profile = user.profile
+        profile.privacy_accepted_at = timezone.now()
+        profile.save(update_fields=["privacy_accepted_at"])
+        return user
+
+
+class DeleteAccountForm(forms.Form):
+    password = forms.CharField(
+        label=_("Password"),
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError(_("That password is not correct."))
+        return password
 
 
 class OnboardingNameForm(forms.ModelForm):

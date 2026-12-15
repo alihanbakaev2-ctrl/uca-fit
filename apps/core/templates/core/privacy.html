@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# The privacy notice text must be reviewed by UCA before launch. #}
+{% block title %}{% trans "Privacy" %} · UCA Fit{% endblock %}
+{% block main %}
+  <!-- The privacy notice text must be reviewed by UCA before launch. -->
+  <article class="stack">
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
+    <h1 class="page-title">{% trans "Privacy notice" %}</h1>
+
+    <section class="card stack-sm">
+      <h2 class="section-title">{% trans "What we store" %}</h2>
+      <p class="body-text">{% trans "We store your name, your email, and your faculty or department if you choose to give it. We also store your workouts, your body measurements, and your progress photos." %}</p>
+    </section>
+
+    <section class="card stack-sm">
+      <h2 class="section-title">{% trans "Why" %}</h2>
+      <p class="body-text">{% trans "We store this so you can track your training." %}</p>
+    </section>
+
+    <section class="card stack-sm">
+      <h2 class="section-title">{% trans "Who can see it" %}</h2>
+      <p class="body-text">{% trans "Only you can see your account. Gym managers can see aggregate usage and exercises. They never see your private photos or body measurements." %}</p>
+    </section>
+
+    <section class="card stack-sm">
+      <h2 class="section-title">{% trans "How long we keep it" %}</h2>
+      <p class="body-text">{% trans "We keep your data until you delete your account." %}</p>
+    </section>
+
+    <section class="card stack-sm">
+      <h2 class="section-title">{% trans "Contact" %}</h2>
+      <p class="body-text">
+        {% trans "Questions about this notice:" %}
+        <a class="font-semibold text-primary-600 dark:text-primary-300" href="mailto:{{ privacy_contact_email }}">{{ privacy_contact_email }}</a>
+      </p>
+    </section>
+  </article>
+{% endblock %}

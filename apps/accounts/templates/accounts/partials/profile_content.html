@@ -12,6 +12,9 @@
         <a class="btn btn-secondary" href="{% url 'account_email' %}">{% trans "Manage email" %}</a>
         <a class="btn btn-secondary" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
         <a class="btn btn-secondary" href="{% url 'achievements:index' %}">{% trans "Achievements" %}</a>
+        <a class="btn btn-secondary" href="{% url 'core:privacy' %}">{% trans "Privacy" %}</a>
+        <a class="btn btn-secondary" href="{% url 'accounts:export' %}">{% trans "Download my data" %}</a>
+        <a class="btn btn-danger" href="{% url 'accounts:delete' %}">{% trans "Delete my account" %}</a>
         <a class="btn btn-secondary" href="{% url 'core:credits' %}">{% trans "Credits" %}</a>
         <a class="btn btn-secondary" href="{% url 'account_logout' %}">{% trans "Sign out" %}</a>
       </div>

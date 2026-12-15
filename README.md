@@ -10,7 +10,7 @@ Mobile-first gym companion for students and staff at the University of Central A
 - HTMX, Alpine.js, and Chart.js, vendored for offline use
 - Tailwind CSS 4 via the standalone CLI
 - django-environ and WhiteNoise
-- English and Russian, with Kyrgyz (`ky`) ready for translations
+- English only
 - Installable PWA (`/manifest.webmanifest` and `/sw.js`)
 
 ## Layout
@@ -20,7 +20,6 @@ config/             project settings (base, dev, prod, test)
 apps/               accounts, exercises, workouts, tracking, gym, achievements, core
 templates/          shell, components, allauth overrides, PWA templates
 static/             Tailwind source, built CSS, JavaScript, icons
-locale/             ru translations and an empty ky catalog
 ```
 
 The bottom tabs are Home, Exercises, Workouts, Progress, and Profile. Campus gyms and achievements are linked from Home and Profile.
@@ -77,11 +76,14 @@ Open http://127.0.0.1:8000/. The interface defaults to dark mode. The header but
 | --- | --- |
 | `make run` | development server |
 | `make migrate` | apply migrations |
+| `make makemigrations` | create migrations |
 | `make test` | pytest |
 | `make seed` | load the official catalog, programs, gym board, and demo staff |
 | `make css` | rebuild Tailwind |
-| `make messages` | compile `locale/*/LC_MESSAGES/django.po` |
-| `make lint` | ruff and black |
+| `make messages` | compile gettext catalogs with `scripts/compile_messages.py` |
+| `make lint` | ruff, then black `--check` |
+| `make format` | ruff `--fix`, then black |
+| `make collectstatic` | collect static files |
 
 On Windows, GNU Make is required for the Makefile. The `python manage.py` commands above work without it. If the virtualenv is not on `PATH`, run `make PYTHON=.venv/Scripts/python.exe test`.
 
@@ -90,14 +92,6 @@ On Windows, GNU Make is required for the Makefile. The `python manage.py` comman
 Sign-in and sign-up are email based (`/accounts/login/` and `/accounts/signup/`). django-allauth generates a username behind the scenes. Set `ACCOUNT_EMAIL_VERIFICATION=mandatory` and a real SMTP backend before production. Development prints mail to the console.
 
 Create an admin user with `python manage.py createsuperuser`.
-
-## Internationalization
-
-- `en` is the source language.
-- `ru` is translated in `locale/ru/LC_MESSAGES/django.po`.
-- `ky` is listed in `LANGUAGES` with an empty catalog, so the language shows up in Profile and falls back to English until strings are added.
-
-After editing a catalog, run `make messages` (or `python scripts/compile_messages.py`). The script writes `.mo` files and does not need GNU gettext.
 
 ## Progressive Web App
 
@@ -116,14 +110,16 @@ gunicorn config.wsgi:application
 
 Set `SECRET_KEY`, `ALLOWED_HOSTS`, `DATABASE_URL`, and `CSRF_TRUSTED_ORIGINS` in the environment. `config.settings.prod` refuses the example secret key and turns off debug. The process environment wins over `.env`.
 
-## Credits
+## Exercise covers
 
-Exercise reference covers may come from:
+`python manage.py find_covers` matches official exercises to images from Free Exercise DB and the wger API. It only writes `reports/cover_candidates.csv` and `reports/cover_unmatched.csv`. `--only SLUG` limits that dry run to one exercise. `python manage.py find_covers --apply reports/cover_candidates.csv` downloads and stores rows marked `chosen=yes`.
+
+Sources, in order:
 
 1. [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (Unlicense) — preferred; no attribution required.
-2. [wger](https://wger.de/en/software/api) public API images under CC0, CC BY, or CC BY-SA — attribution required when licence demands it.
+2. [wger](https://wger.de/en/software/api) public API images under CC0, CC BY, or CC BY-SA — attribution required when the licence demands it.
 
-Free Exercise DB’s image provenance is not fully documented. All reference covers are temporary stand-ins until the gym publishes its own photos. See `/credits/` for live attribution rows, and run `python manage.py find_covers --dry-run` before applying any CSV.
+These photos are temporary stand-ins. `/credits/` lists the reference covers that require attribution. Profile links to that page.
 
 ## Tests
 

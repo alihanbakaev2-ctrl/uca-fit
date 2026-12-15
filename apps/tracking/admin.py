@@ -81,8 +81,40 @@ class SessionSetAdmin(admin.ModelAdmin):
     readonly_fields = ("is_pr",)
 
 
+class _HiddenFromManagers(admin.ModelAdmin):
+    """Gym managers must not open another member's private body data."""
+
+    def _blocked(self, request) -> bool:
+        return bool(getattr(request.user, "is_gym_manager", False))
+
+    def has_module_permission(self, request):
+        if self._blocked(request):
+            return False
+        return super().has_module_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        if self._blocked(request):
+            return False
+        return super().has_view_permission(request, obj)
+
+    def has_add_permission(self, request):
+        if self._blocked(request):
+            return False
+        return super().has_add_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        if self._blocked(request):
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if self._blocked(request):
+            return False
+        return super().has_delete_permission(request, obj)
+
+
 @admin.register(BodyMetric)
-class BodyMetricAdmin(admin.ModelAdmin):
+class BodyMetricAdmin(_HiddenFromManagers):
     list_display = (
         "user",
         "date",
@@ -99,7 +131,7 @@ class BodyMetricAdmin(admin.ModelAdmin):
 
 
 @admin.register(ProgressPhoto)
-class ProgressPhotoAdmin(admin.ModelAdmin):
+class ProgressPhotoAdmin(_HiddenFromManagers):
     list_display = ("user", "date")
     list_filter = ("date",)
     search_fields = ("user__email",)
