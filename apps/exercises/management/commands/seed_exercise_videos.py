@@ -179,7 +179,9 @@ class Command(BaseCommand):
                 continue
             source_slug = self._match(exercise, catalog, by_slug)
             if source_slug not in by_slug:
-                raise CommandError(f"Missing source clip for {exercise.slug}: {source_slug}")
+                raise CommandError(
+                    f"Missing source clip for {exercise.slug}: {source_slug}"
+                )
             needed_slugs.add(source_slug)
             assignments.append((exercise, source_slug))
 
@@ -230,7 +232,9 @@ class Command(BaseCommand):
         best_score = 0.0
         for item in catalog:
             score = SequenceMatcher(None, target, _norm(item["name"])).ratio()
-            slug_score = SequenceMatcher(None, _norm(exercise.slug), _norm(item["slug"])).ratio()
+            slug_score = SequenceMatcher(
+                None, _norm(exercise.slug), _norm(item["slug"])
+            ).ratio()
             score = max(score, slug_score)
             if score > best_score:
                 best_score = score

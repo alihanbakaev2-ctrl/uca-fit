@@ -120,14 +120,23 @@ class PlateInventoryForm(forms.ModelForm):
 
 
 class ManagerExerciseForm(ExerciseForm):
+    clear_cover = forms.BooleanField(
+        label=_("Remove cover"),
+        required=False,
+    )
+
     class Meta(ExerciseForm.Meta):
         fields = [
             *ExerciseForm.Meta.fields,
+            "cover",
             "manager_note",
             "is_active",
         ]
         widgets = {
             **ExerciseForm.Meta.widgets,
+            "cover": forms.ClearableFileInput(
+                attrs={**INPUT, "accept": "image/jpeg,image/png,image/webp"}
+            ),
             "manager_note": forms.Textarea(attrs={**INPUT, "rows": 3}),
         }
 
@@ -138,6 +147,27 @@ class ManagerExerciseForm(ExerciseForm):
                 text_items(self.instance.instructions)
             )
             self.fields["tips_text"].initial = "\n".join(text_items(self.instance.tips))
+
+    def save(self, commit: bool = True):
+        exercise = super().save(commit=False)
+        if self.cleaned_data.get("clear_cover") and exercise.cover:
+            exercise.cover.delete(save=False)
+            exercise.cover = ""
+            exercise.cover_source = ""
+            exercise.cover_license = ""
+            exercise.cover_author = ""
+            exercise.cover_origin_url = ""
+            exercise.cover_is_reference = False
+        elif self.cleaned_data.get("cover"):
+            exercise.cover_is_reference = False
+            exercise.cover_source = "manager"
+            exercise.cover_license = ""
+            exercise.cover_author = ""
+            exercise.cover_origin_url = ""
+        if commit:
+            exercise.save()
+            self.save_m2m()
+        return exercise
 
 
 class VideoUploadForm(forms.Form):

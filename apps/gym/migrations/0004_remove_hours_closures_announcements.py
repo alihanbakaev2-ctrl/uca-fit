@@ -6,21 +6,21 @@ from django.db import migrations
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('gym', '0003_gymequipment_gymsettings_plateinventory_and_more'),
+        ("gym", "0003_gymequipment_gymsettings_plateinventory_and_more"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='announcement',
-            name='author',
+            model_name="announcement",
+            name="author",
         ),
         migrations.DeleteModel(
-            name='GymHours',
+            name="GymHours",
         ),
         migrations.DeleteModel(
-            name='SpecialClosure',
+            name="SpecialClosure",
         ),
         migrations.DeleteModel(
-            name='Announcement',
+            name="Announcement",
         ),
     ]

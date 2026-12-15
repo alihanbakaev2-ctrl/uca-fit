@@ -7,6 +7,8 @@ from django.http import HttpRequest, HttpResponse
 from django.views.generic import TemplateView
 
 from core.mixins import HtmxTemplateMixin, NavMixin
+from exercises.covers.matching import licence_needs_attribution
+from exercises.models import Exercise
 from workouts.queries import mine_templates
 
 
@@ -20,6 +22,26 @@ class HomeView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["workouts"] = mine_templates(self.request.user).order_by("-pk")
+        return context
+
+
+class CreditsView(TemplateView):
+    """Attribution for reference exercise covers that require credit."""
+
+    template_name = "core/credits.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        rows = []
+        for exercise in (
+            Exercise.objects.filter(cover_is_reference=True)
+            .exclude(cover="")
+            .order_by("name")
+        ):
+            if not licence_needs_attribution(exercise.cover_license):
+                continue
+            rows.append(exercise)
+        context["covers"] = rows
         return context
 
 

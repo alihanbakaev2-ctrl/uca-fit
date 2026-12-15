@@ -95,11 +95,14 @@ def test_starting_own_workout_opens_logger(client):
     response = client.post(reverse("workouts:start", args=[workout.pk]))
     assert response.status_code == 302
     assert response["Location"].endswith(reverse("workouts:active"))
-    assert WorkoutSession.objects.filter(
-        user=user,
-        template=workout,
-        ended_at__isnull=True,
-    ).count() == 1
+    assert (
+        WorkoutSession.objects.filter(
+            user=user,
+            template=workout,
+            ended_at__isnull=True,
+        ).count()
+        == 1
+    )
 
 
 @pytest.mark.django_db

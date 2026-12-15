@@ -116,6 +116,15 @@ gunicorn config.wsgi:application
 
 Set `SECRET_KEY`, `ALLOWED_HOSTS`, `DATABASE_URL`, and `CSRF_TRUSTED_ORIGINS` in the environment. `config.settings.prod` refuses the example secret key and turns off debug. The process environment wins over `.env`.
 
+## Credits
+
+Exercise reference covers may come from:
+
+1. [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (Unlicense) — preferred; no attribution required.
+2. [wger](https://wger.de/en/software/api) public API images under CC0, CC BY, or CC BY-SA — attribution required when licence demands it.
+
+Free Exercise DB’s image provenance is not fully documented. All reference covers are temporary stand-ins until the gym publishes its own photos. See `/credits/` for live attribution rows, and run `python manage.py find_covers --dry-run` before applying any CSV.
+
 ## Tests
 
 ```bash

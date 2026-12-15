@@ -41,7 +41,6 @@ def _finished_session(user: User) -> WorkoutSession:
         set_number=1,
         reps=5,
         weight_kg=Decimal("100"),
-
         completed_at=timezone.now(),
     )
     return session

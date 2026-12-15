@@ -38,6 +38,19 @@ def video_coverage() -> dict[str, int]:
     return {"ready": ready, "total": total}
 
 
+def cover_coverage() -> dict[str, int]:
+    rows = official_exercises()
+    own = rows.filter(cover_is_reference=False).exclude(cover="").count()
+    reference = rows.filter(cover_is_reference=True).exclude(cover="").count()
+    missing = rows.filter(cover="").count()
+    return {
+        "own": own,
+        "reference": reference,
+        "missing": missing,
+        "total": rows.count(),
+    }
+
+
 def _apply_text(form: ManagerExerciseForm, exercise: Exercise) -> None:
     exercise.equipment_type = form.cleaned_data.get("equipment_type") or "bodyweight"
     exercise.instructions = lines(form.cleaned_data.get("instructions_text") or "")
@@ -161,6 +174,7 @@ class VideoListView(GymManagerRequiredMixin, TemplateView):
         context = super().get_context_data(**kwargs)
         context["exercises"] = official_exercises().order_by("name")
         context["coverage"] = video_coverage()
+        context["cover_coverage"] = cover_coverage()
         context["guidance"] = GUIDANCE
         return context
 

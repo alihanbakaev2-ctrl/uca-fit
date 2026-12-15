@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{% trans "Credits" %} · UCA Fit{% endblock %}
+{% block main %}
+  <article class="stack">
+    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
+    <h1 class="page-title">{% trans "Credits" %}</h1>
+    <p class="body-text">
+      {% trans "Reference covers that require attribution are listed below. Free Exercise DB covers are Unlicense and need no credit." %}
+    </p>
+    <section class="stack-sm">
+      {% for exercise in covers %}
+        <article class="card stack-sm">
+          <h2 class="text-base font-semibold">{{ exercise.name }}</h2>
+          <p class="body-text">{% trans "Author" %}: {{ exercise.cover_author|default:"—" }}</p>
+          <p class="body-text">{% trans "Licence" %}: {{ exercise.cover_license }}</p>
+          {% if exercise.cover_origin_url %}
+            <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{{ exercise.cover_origin_url }}" rel="noopener noreferrer" target="_blank">{% trans "Source page" %}</a>
+          {% endif %}
+          {% if "BY-SA" in exercise.cover_license|upper or "BY SA" in exercise.cover_license|upper %}
+            <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener noreferrer" target="_blank">{% trans "Licence text" %}</a>
+          {% elif "BY" in exercise.cover_license|upper %}
+            <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer" target="_blank">{% trans "Licence text" %}</a>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="body-text">{% trans "No attributed reference covers yet." %}</p>
+      {% endfor %}
+    </section>
+  </article>
+{% endblock %}

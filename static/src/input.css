@@ -301,8 +301,13 @@
   }
 
   .exercise-media {
-    aspect-ratio: 1;
-    @apply bg-slate-200 dark:bg-white/5;
+    aspect-ratio: 4 / 3;
+    height: 7.5rem;
+    @apply overflow-hidden;
+  }
+
+  .exercise-media-fallback {
+    @apply grid h-full w-full place-items-center bg-gradient-to-br from-sky-100 to-blue-200 dark:from-sky-950/80 dark:to-blue-900/60;
   }
 
   .is-list .exercise-link {
@@ -311,10 +316,10 @@
   }
 
   .is-list .exercise-media {
-    width: 5.5rem;
-    height: 5.5rem;
+    width: 7.5rem;
+    height: 5.625rem;
     flex: none;
-    aspect-ratio: auto;
+    aspect-ratio: 4 / 3;
   }
 
   .auth-form ul.errorlist {

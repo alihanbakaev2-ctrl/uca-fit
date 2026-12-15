@@ -82,9 +82,7 @@ def _list_context(request: HttpRequest, queryset, *, filter_catalog: bool) -> di
     annotated = filtered.annotate(is_favorite=_favorite_flag(request.user))
     paginator = Paginator(annotated, PAGE_SIZE)
     page = paginator.get_page(request.GET.get("page") or 1)
-    library_tab = (
-        request.GET.get("tab") if request.GET.get("tab") == "mine" else "gym"
-    )
+    library_tab = request.GET.get("tab") if request.GET.get("tab") == "mine" else "gym"
     return {
         "exercises": page.object_list,
         "page_obj": page,
@@ -95,9 +93,7 @@ def _list_context(request: HttpRequest, queryset, *, filter_catalog: bool) -> di
         "filter_groups": _equipment_chips(request) if group is not None else [],
         "has_filters": has_active_filters(request.GET) if filter_catalog else False,
         "library_tab": library_tab,
-        "muscle_groups": (
-            muscle_group_tiles(queryset) if show_landing else []
-        ),
+        "muscle_groups": (muscle_group_tiles(queryset) if show_landing else []),
         "active_group": group,
         "show_landing": show_landing,
         "show_results": not show_landing,

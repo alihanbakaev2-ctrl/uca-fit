@@ -13,6 +13,7 @@ from django.utils.translation import gettext_lazy as _
 from core.choices import ExperienceLevel
 
 VIDEO_MAX_BYTES = 30 * 1024 * 1024
+COVER_MAX_BYTES = 2 * 1024 * 1024
 
 
 def validate_demo_video(upload) -> None:
@@ -24,6 +25,17 @@ def validate_demo_video(upload) -> None:
     size = getattr(upload, "size", 0) or 0
     if size > VIDEO_MAX_BYTES:
         raise ValidationError(_("Video must be 30 MB or smaller."))
+
+
+def validate_cover_image(upload) -> None:
+    if not upload:
+        return
+    extension = os.path.splitext(upload.name)[1].lower()
+    if extension not in {".jpg", ".jpeg", ".png", ".webp"}:
+        raise ValidationError(_("Cover must be a jpg, png, or webp image."))
+    size = getattr(upload, "size", 0) or 0
+    if size > COVER_MAX_BYTES:
+        raise ValidationError(_("Cover must be 2 MB or smaller."))
 
 
 class Muscle(models.TextChoices):
@@ -121,6 +133,22 @@ class Exercise(models.Model):
         db_index=True,
     )
     image = models.ImageField(_("image"), upload_to="exercises/", blank=True)
+    cover = models.ImageField(
+        _("cover"),
+        upload_to="exercise_covers/",
+        blank=True,
+        validators=[validate_cover_image],
+    )
+    cover_source = models.CharField(_("cover source"), max_length=64, blank=True)
+    cover_license = models.CharField(_("cover license"), max_length=64, blank=True)
+    cover_author = models.CharField(_("cover author"), max_length=160, blank=True)
+    cover_origin_url = models.URLField(
+        _("cover origin URL"), max_length=500, blank=True
+    )
+    cover_is_reference = models.BooleanField(
+        _("cover is reference"),
+        default=False,
+    )
     video_url = models.URLField(_("video URL"), max_length=300, blank=True)
     video_file = models.FileField(
         _("demo video"),
@@ -191,6 +219,22 @@ class Exercise(models.Model):
     @property
     def has_video(self) -> bool:
         return bool(self.video_file)
+
+    @property
+    def cover_url(self) -> str | None:
+        if self.cover:
+            return self.cover.url
+        if self.thumbnail:
+            return self.thumbnail.url
+        return None
+
+    @property
+    def cover_status(self) -> str:
+        if self.cover and not self.cover_is_reference:
+            return "own"
+        if self.cover and self.cover_is_reference:
+            return "reference"
+        return "missing"
 
 
 class FavoriteExercise(models.Model):

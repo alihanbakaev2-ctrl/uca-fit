@@ -4,13 +4,23 @@
 {% block manage_main %}
   <h1 class="page-title">{% trans "Videos" %}</h1>
   <p class="text-lg font-semibold">{% blocktrans with ready=coverage.ready total=coverage.total %}{{ ready }} of {{ total }} have videos{% endblocktrans %}</p>
+  <p class="text-lg font-semibold">
+    {% blocktrans with own=cover_coverage.own reference=cover_coverage.reference missing=cover_coverage.missing %}Covers — Own {{ own }} · Reference {{ reference }} · Missing {{ missing }}{% endblocktrans %}
+  </p>
   <p class="body-text">{{ guidance }}</p>
   <section class="stack-sm">
     {% for exercise in exercises %}
       <article id="exercise-{{ exercise.pk }}" class="card stack-sm">
         <div class="flex items-start justify-between gap-3">
           <h2 class="text-base font-semibold">{{ exercise.name }}</h2>
-          <p class="shrink-0 text-sm font-semibold">{% if exercise.has_video %}{% trans "Has video" %}{% else %}{% trans "Missing" %}{% endif %}</p>
+          <div class="shrink-0 text-right text-sm font-semibold">
+            <p>{% if exercise.has_video %}{% trans "Has video" %}{% else %}{% trans "Missing" %}{% endif %}</p>
+            <p>
+              {% if exercise.cover_status == "own" %}{% trans "Cover: Own" %}
+              {% elif exercise.cover_status == "reference" %}{% trans "Cover: Reference" %}
+              {% else %}{% trans "Cover: Missing" %}{% endif %}
+            </p>
+          </div>
         </div>
         <form class="space-y-2" method="post" action="{% url 'manage:video' exercise.pk %}" enctype="multipart/form-data">
           {% csrf_token %}

@@ -71,10 +71,9 @@ def test_landing_tiles_use_anatomy_emblems(client):
     assert b"Chest" in landing.content
     assert b"muscle=chest" in landing.content
     assert b"img/muscles/chest.svg" in landing.content
-    assert b'h-[112px]' in landing.content
+    assert b"h-[112px]" in landing.content
     assert b"muscle-hero" not in landing.content
     assert b"muscle-emblem" not in landing.content
-
 
 
 @pytest.mark.django_db
@@ -146,7 +145,7 @@ def test_muscle_group_lists_only_that_group_with_equipment_chips(client):
     assert muscle.status_code == 200
     assert b"Quads" in muscle.content
     assert b"img/muscles/quadriceps.svg" in muscle.content
-    assert b'h-[72px]' in muscle.content
+    assert b"h-[72px]" in muscle.content
     assert squat.name.encode() in muscle.content
     assert bench.name.encode() not in muscle.content
     assert row.name.encode() not in muscle.content

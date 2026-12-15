@@ -7,19 +7,31 @@
     <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
     {% if exercise.has_video %}
       <video
-        class="aspect-video w-full rounded-3xl bg-black"
+        class="aspect-[4/3] w-full rounded-3xl bg-black"
         controls
         playsinline
         muted
         loop
         autoplay
         preload="metadata"
-        {% if exercise.thumbnail %}poster="{{ exercise.thumbnail.url }}"{% elif exercise.image %}poster="{{ exercise.image.url }}"{% endif %}
+        {% if exercise.cover_url %}poster="{{ exercise.cover_url }}"{% elif exercise.thumbnail %}poster="{{ exercise.thumbnail.url }}"{% elif exercise.image %}poster="{{ exercise.image.url }}"{% endif %}
         src="{{ exercise.video_file.url }}"
       ></video>
+    {% elif exercise.cover_url %}
+      <img
+        class="aspect-[4/3] w-full rounded-3xl object-cover"
+        src="{{ exercise.cover_url }}"
+        alt=""
+        loading="lazy"
+      >
     {% else %}
-      <div class="grid aspect-video w-full place-items-center rounded-3xl bg-slate-200 px-6 text-center text-slate-500 dark:bg-white/5">
-        <p class="font-semibold">{% trans "Demo video coming soon" %}</p>
+      <div class="exercise-media-fallback aspect-[4/3] w-full rounded-3xl">
+        <img
+          src="{% static 'img/muscles/' %}{{ exercise.primary_muscle }}.svg"
+          alt=""
+          class="h-24 w-auto object-contain"
+          loading="lazy"
+        >
       </div>
     {% endif %}
     <div class="relative">

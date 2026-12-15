@@ -1,12 +1,17 @@
-{% load i18n %}
+{% load i18n static %}
 <article class="exercise-card">
   <a href="{% url 'exercises:detail' exercise.slug %}" class="exercise-link">
     <div class="exercise-media relative">
-      {% if exercise.image %}
-        <img src="{{ exercise.image.url }}" alt="" class="h-full w-full object-cover" loading="lazy">
+      {% if exercise.cover_url %}
+        <img src="{{ exercise.cover_url }}" alt="" class="h-full w-full object-cover" loading="lazy">
       {% else %}
-        <span class="grid h-full w-full place-items-center text-slate-400" aria-hidden="true">
-          {% include "components/icon.html" with name="dumbbell" icon_class="h-8 w-8" %}
+        <span class="exercise-media-fallback" aria-hidden="true">
+          <img
+            src="{% static 'img/muscles/' %}{{ exercise.primary_muscle }}.svg"
+            alt=""
+            class="h-14 w-auto object-contain"
+            loading="lazy"
+          >
         </span>
       {% endif %}
       {% if exercise.has_video %}

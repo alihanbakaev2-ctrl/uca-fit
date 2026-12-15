@@ -12,6 +12,7 @@ htmlcov/
 *.sqlite3
 media/
 private_media/
+reports/
 staticfiles/*
 !staticfiles/.gitkeep
 
