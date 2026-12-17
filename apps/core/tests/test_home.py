@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import User
 from core.choices import ExperienceLevel
 from exercises.models import Exercise, ExerciseCategory, Muscle
-from tracking.models import WorkoutSession
+from tracking.models import SessionSet, WorkoutSession
 from workouts.models import TemplateExercise, WorkoutTemplate
 
 
@@ -124,7 +127,7 @@ def test_tapping_same_open_workout_continues_it(client):
 
 
 @pytest.mark.django_db
-def test_tapping_different_workout_while_open_shows_message(client):
+def test_tapping_different_workout_while_open_offers_resume_or_discard(client):
     user = _member("busy@uca.edu")
     client.force_login(user)
     current = _owned_workout(user, "Current")
@@ -134,9 +137,82 @@ def test_tapping_different_workout_while_open_shows_message(client):
     response = client.post(
         reverse("workouts:start", args=[other.pk]),
         {"next": reverse("core:home")},
-        follow=True,
     )
-    assert response.status_code == 200
-    assert b"Finish or discard your current workout first." in response.content
+    assert response.status_code == 302
+    assert response["Location"].endswith(reverse("workouts:preview", args=[other.pk]))
+
+    response = client.get(response["Location"])
+    body = response.content.decode()
+    assert "Finish or discard your current workout first." in body
+    assert "Workout in progress" in body
+    assert "Resume current workout" in body
+    assert "Discard it and start this one" in body
     assert WorkoutSession.objects.filter(user=user, ended_at__isnull=True).count() == 1
     assert not WorkoutSession.objects.filter(template=other).exists()
+
+
+@pytest.mark.django_db
+def test_discard_and_start_replaces_open_workout(client):
+    user = _member("replace@uca.edu")
+    client.force_login(user)
+    current = _owned_workout(user, "Current")
+    other = _owned_workout(user, "Other")
+    old = WorkoutSession.objects.create(user=user, template=current, name=current.name)
+
+    response = client.post(
+        reverse("workouts:start", args=[other.pk]),
+        {"replace": "1"},
+    )
+    assert response.status_code == 302
+    assert response["Location"].endswith(reverse("workouts:active"))
+    assert not WorkoutSession.objects.filter(pk=old.pk).exists()
+    open_sessions = WorkoutSession.objects.filter(user=user, ended_at__isnull=True)
+    assert open_sessions.count() == 1
+    assert open_sessions.get().template_id == other.pk
+
+
+@pytest.mark.django_db
+def test_abandoned_untouched_workout_no_longer_blocks_start(client):
+    user = _member("stale@uca.edu")
+    client.force_login(user)
+    current = _owned_workout(user, "Forgotten")
+    other = _owned_workout(user, "Fresh")
+    stale = WorkoutSession.objects.create(
+        user=user,
+        template=current,
+        name=current.name,
+        started_at=timezone.now() - timedelta(days=2),
+    )
+
+    response = client.post(reverse("workouts:start", args=[other.pk]))
+    assert response["Location"].endswith(reverse("workouts:active"))
+    assert not WorkoutSession.objects.filter(pk=stale.pk).exists()
+    assert WorkoutSession.objects.get(user=user, ended_at__isnull=True).template_id == (
+        other.pk
+    )
+
+
+@pytest.mark.django_db
+def test_old_workout_with_logged_sets_still_blocks_start(client):
+    user = _member("logged@uca.edu")
+    client.force_login(user)
+    current = _owned_workout(user, "Half done")
+    other = _owned_workout(user, "Next")
+    session = WorkoutSession.objects.create(
+        user=user,
+        template=current,
+        name=current.name,
+        started_at=timezone.now() - timedelta(days=2),
+    )
+    SessionSet.objects.create(
+        session=session,
+        exercise=current.template_exercises.get().exercise,
+        set_number=1,
+        reps=8,
+        weight_kg=20,
+        completed_at=timezone.now() - timedelta(days=2),
+    )
+
+    response = client.post(reverse("workouts:start", args=[other.pk]))
+    assert response["Location"].endswith(reverse("workouts:preview", args=[other.pk]))
+    assert WorkoutSession.objects.filter(pk=session.pk, ended_at__isnull=True).exists()
