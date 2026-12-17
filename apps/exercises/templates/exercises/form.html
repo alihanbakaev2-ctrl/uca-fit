@@ -4,7 +4,7 @@
 {% block main %}
   <form class="stack" method="post" enctype="multipart/form-data" action="{% url 'exercises:create' %}">
     {% csrf_token %}
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
+    <a class="sys-link" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
     <h1 class="page-title">{% trans "Create custom exercise" %}</h1>
     {% for field in form %}
       {% if field.name != "secondary_muscles" and field.name != "gear" %}

@@ -2,7 +2,7 @@
 {% for exercise in exercises %}
   <button
     type="button"
-    class="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 px-3 text-left dark:border-white/10"
+    class="flex min-h-14 w-full items-center justify-between gap-3 rounded-[var(--radius-card)] border border-slate-200 px-3 text-left dark:border-white/10"
     data-pick-id="{{ exercise.pk }}"
     data-pick-name="{{ exercise.name }}"
     data-pick-muscle="{{ exercise.get_primary_muscle_display }}"

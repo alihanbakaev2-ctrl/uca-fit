@@ -1,7 +1,7 @@
 {% load i18n %}
 <li id="row-{{ form.instance.pk }}" class="card space-y-3" data-row-id="{{ form.instance.pk }}">
   <div class="flex items-center gap-2">
-    <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-slate-500" data-drag-handle aria-label="{% trans 'Drag to reorder' %}">
+    <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-card)] text-slate-500" data-drag-handle aria-label="{% trans 'Drag to reorder' %}">
       {% include "components/icon.html" with name="grip" icon_class="h-5 w-5" %}
     </button>
     <h3 class="min-w-0 text-base font-semibold tracking-tight">{{ form.instance.exercise.name }}</h3>

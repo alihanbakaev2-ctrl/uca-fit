@@ -47,7 +47,7 @@
   <section class="card">
     <div class="flex items-center justify-between gap-3">
       <h2 class="section-title">{% trans "Peak hours" %}</h2>
-      <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'manage:checkins' %}">{% trans "Export check-ins" %}</a>
+      <a class="sys-link" href="{% url 'manage:checkins' %}">{% trans "Export check-ins" %}</a>
     </div>
     <div class="mt-3 h-48">
       <canvas data-chart-payload="{{ peak_chart }}"></canvas>

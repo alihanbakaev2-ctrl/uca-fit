@@ -27,7 +27,7 @@
 </form>
 {% if has_filters %}
   <a
-    class="text-sm font-semibold text-primary-600 dark:text-primary-300"
+    class="sys-link"
     href="{% url 'workouts:index' %}?tab=discover"
     hx-get="{% url 'workouts:index' %}?tab=discover"
     hx-target="#workout-page"

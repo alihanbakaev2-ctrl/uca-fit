@@ -19,7 +19,7 @@
     </select>
   </label>
   {% if selected_exercise %}
-    <div class="relative h-52">
+    <div class="chart-frame h-52">
       <canvas data-chart-url="{% url 'tracking:chart_exercise' %}?range={{ range_key }}&amp;exercise={{ selected_exercise }}"></canvas>
     </div>
   {% else %}

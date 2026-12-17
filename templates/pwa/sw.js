@@ -1,10 +1,13 @@
 {% load static %}
-const CACHE_NAME = "uca-fit-shell-v8";
+const CACHE_NAME = "uca-fit-shell-v9";
 const PRECACHE_URLS = [
   "{% url 'core:home' %}",
   "{% url 'workouts:active' %}",
   "/workout/active/",
   "{% static 'css/app.css' %}",
+  "{% static 'fonts/rajdhani-latin-500-normal.woff2' %}",
+  "{% static 'fonts/rajdhani-latin-600-normal.woff2' %}",
+  "{% static 'fonts/rajdhani-latin-700-normal.woff2' %}",
   "{% static 'js/app.js' %}",
   "{% static 'js/workout.js' %}",
   "{% static 'vendor/htmx.min.js' %}",

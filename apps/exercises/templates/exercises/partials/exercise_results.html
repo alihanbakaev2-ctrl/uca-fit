@@ -1,12 +1,12 @@
 {% load i18n %}
 <div id="exercise-results" class="relative space-y-3">
-  <div id="results-skeleton" class="htmx-indicator absolute inset-0 z-10 overflow-auto rounded-3xl bg-slate-100 p-1 dark:bg-ink" aria-hidden="true">
+  <div id="results-skeleton" class="htmx-indicator absolute inset-0 z-10 overflow-auto rounded-[var(--radius-card)] bg-slate-100 p-1 dark:bg-ink" aria-hidden="true">
     {% include "components/skeleton.html" %}
   </div>
   {% if exercises %}
     {% if has_filters and active_group %}
       <a
-        class="text-sm font-semibold text-primary-600 dark:text-primary-300"
+        class="sys-link"
         href="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ active_group.value }}"
         hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ active_group.value }}"
         hx-target="#exercise-library"
@@ -15,7 +15,7 @@
       >{% trans "Clear filters" %}</a>
     {% elif has_filters %}
       <a
-        class="text-sm font-semibold text-primary-600 dark:text-primary-300"
+        class="sys-link"
         href="{% url 'exercises:index' %}?tab={{ library_tab }}"
         hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
         hx-target="#exercise-library"

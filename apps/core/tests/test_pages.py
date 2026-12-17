@@ -49,7 +49,7 @@ def test_manifest_and_service_worker(client):
     assert manifest["Content-Type"].startswith("application/manifest+json")
     payload = manifest.json()
     assert payload["name"] == "UCA Fit"
-    assert payload["theme_color"] == "#0B3D91"
+    assert payload["theme_color"] == "#02050C"
     assert payload["display"] == "standalone"
 
     worker = client.get(reverse("core:service_worker"))
@@ -58,7 +58,7 @@ def test_manifest_and_service_worker(client):
     assert worker["Service-Worker-Allowed"] == "/"
     assert b"/workouts/active/" in worker.content
     assert b"/workout/active/" in worker.content
-    assert b"uca-fit-shell-v8" in worker.content
+    assert b"uca-fit-shell-v9" in worker.content
     assert b"exercise_videos" in worker.content
     assert b".mp4" in worker.content
     assert b".webm" in worker.content

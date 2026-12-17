@@ -4,7 +4,7 @@
 {% block main %}
   {% trans "Add to workout" as add_title %}
   <article class="stack">
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
+    <a class="sys-link" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
     {% include "exercises/partials/demo_media.html" with exercise=exercise %}
     <div class="relative">
       <h1 class="page-title pr-14">{{ exercise.name }}</h1>

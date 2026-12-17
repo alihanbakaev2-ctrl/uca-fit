@@ -73,8 +73,8 @@ def chart_json(user, exercise) -> str:
                 {
                     "label": "kg",
                     "data": [float(row["weight"]) for row in rows],
-                    "borderColor": "#ff7a1a",
-                    "backgroundColor": "rgba(255, 122, 26, 0.15)",
+                    "borderColor": "#4cc9ff",
+                    "backgroundColor": "rgba(76, 201, 255, 0.15)",
                     "fill": True,
                     "tension": 0.25,
                     "pointRadius": 3,

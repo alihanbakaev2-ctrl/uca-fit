@@ -5,7 +5,7 @@
   x-init="layout = localStorage.getItem('uca-exercise-layout') === 'list' ? 'list' : 'grid'"
   :class="layout === 'list' ? 'is-list' : 'is-grid'"
 >
-  <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
+  <a class="sys-link" href="{% url 'exercises:index' %}">{% trans "Exercises" %}</a>
   <h1 class="page-title">{% trans "Favorites" %}</h1>
   {% include "exercises/partials/layout_toggle.html" %}
   {% include "exercises/partials/exercise_results.html" %}

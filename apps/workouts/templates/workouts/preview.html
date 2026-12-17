@@ -3,7 +3,7 @@
 {% block title %}{{ workout.name }} · UCA Fit{% endblock %}
 {% block main %}
   <div class="stack">
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'workouts:index' %}?tab=discover">{% trans "Discover" %}</a>
+    <a class="sys-link" href="{% url 'workouts:index' %}?tab=discover">{% trans "Discover" %}</a>
     <h1 class="page-title">{{ workout.name }}</h1>
     <p class="body-text">
       {{ workout.get_level_display }} · {{ workout.get_goal_display }}
