@@ -1,0 +1,41 @@
+{% load i18n static %}
+{% if exercise.has_video %}
+  <video
+    class="aspect-[4/3] w-full rounded-3xl bg-black"
+    controls
+    playsinline
+    muted
+    loop
+    autoplay
+    preload="metadata"
+    {% if exercise.cover_url %}poster="{{ exercise.cover_url }}"{% elif exercise.image %}poster="{{ exercise.image.url }}"{% endif %}
+    src="{{ exercise.demo_video_url }}"
+  ></video>
+{% elif exercise.has_photo_demo %}
+  <figure class="demo-photos aspect-[4/3] w-full rounded-3xl" role="img" aria-label="{% trans 'Photo demo: start and end position' %}">
+    <img class="demo-photo" src="{{ exercise.demo_frame_start.url }}" alt="">
+    <img class="demo-photo demo-photo-end" src="{{ exercise.demo_frame_end.url }}" alt="">
+    <figcaption class="demo-photo-label">{% trans "Photo demo" %}</figcaption>
+  </figure>
+{% elif exercise.cover_url %}
+  <img
+    class="aspect-[4/3] w-full rounded-3xl object-cover"
+    src="{{ exercise.cover_url }}"
+    alt=""
+    loading="lazy"
+  >
+{% else %}
+  <div class="exercise-media-fallback aspect-[4/3] w-full rounded-3xl">
+    <img
+      src="{% static 'img/muscles/' %}{{ exercise.primary_muscle }}.svg"
+      alt=""
+      class="h-24 w-auto object-contain"
+      loading="lazy"
+    >
+  </div>
+{% endif %}
+{% if exercise.has_demo and exercise.demo_credit_needed %}
+  <p class="-mt-2 text-xs text-slate-500 dark:text-slate-400">
+    {% trans "Demo" %}: {{ exercise.get_demo_source_display }}{% if exercise.demo_author and exercise.demo_author != exercise.get_demo_source_display %} · {{ exercise.demo_author }}{% endif %}{% if exercise.demo_license %} · {{ exercise.demo_license }}{% endif %}{% if exercise.demo_origin_url %} · <a class="font-semibold text-primary-600 dark:text-primary-300" href="{{ exercise.demo_origin_url }}" rel="noopener noreferrer" target="_blank">{% trans "Source" %}</a>{% endif %}
+  </p>
+{% endif %}

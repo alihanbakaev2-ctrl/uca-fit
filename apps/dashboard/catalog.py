@@ -13,10 +13,25 @@ from django.views import View
 from django.views.generic import FormView, TemplateView, UpdateView
 
 from accounts.permissions import GymManagerRequiredMixin
-from exercises.models import EquipmentType, Exercise, ExerciseStatus
+from exercises.models import (
+    DemoKind,
+    DemoSource,
+    EquipmentType,
+    Exercise,
+    ExerciseStatus,
+)
 from exercises.progress import lines
 
 from .forms import ManagerExerciseForm, VideoUploadForm
+
+DEMO_VIDEO_FIELDS = [
+    "video_file",
+    "demo_kind",
+    "demo_source",
+    "demo_license",
+    "demo_author",
+    "demo_origin_url",
+]
 
 GUIDANCE = _(
     "Film in portrait, 10–20 seconds, mp4 or webm, under 30 MB. "
@@ -183,10 +198,16 @@ class VideoUpdateView(GymManagerRequiredMixin, View):
     def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         exercise = get_object_or_404(official_exercises(), pk=pk)
         if request.POST.get("action") == "delete":
-            if exercise.video_file:
+            # Library clips are shared between exercises: only delete own files.
+            if exercise.video_file and exercise.demo_is_own:
                 exercise.video_file.delete(save=False)
             exercise.video_file = ""
-            exercise.save(update_fields=["video_file"])
+            exercise.demo_kind = ""
+            exercise.demo_source = ""
+            exercise.demo_license = ""
+            exercise.demo_author = ""
+            exercise.demo_origin_url = ""
+            exercise.save(update_fields=DEMO_VIDEO_FIELDS)
             messages.success(request, _("Video removed."))
             return redirect("manage:videos")
         form = VideoUploadForm(request.POST, request.FILES)
@@ -196,11 +217,17 @@ class VideoUpdateView(GymManagerRequiredMixin, View):
             )
             messages.error(request, detail or _("Upload an mp4 or webm video."))
             return redirect("manage:videos")
+        previous_is_own = exercise.demo_is_own
         previous = exercise.video_file.name if exercise.video_file else ""
         exercise.video_file = form.cleaned_data["video_file"]
+        exercise.demo_kind = DemoKind.VIDEO
+        exercise.demo_source = DemoSource.OWN
+        exercise.demo_license = ""
+        exercise.demo_author = ""
+        exercise.demo_origin_url = ""
         with transaction.atomic():
-            exercise.save(update_fields=["video_file"])
-        if previous and previous != exercise.video_file.name:
+            exercise.save(update_fields=DEMO_VIDEO_FIELDS)
+        if previous and previous_is_own and previous != exercise.video_file.name:
             try:
                 exercise.video_file.storage.delete(previous)
             except OSError:

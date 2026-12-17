@@ -121,6 +121,23 @@ Sources, in order:
 
 These photos are temporary stand-ins. `/credits/` lists the reference covers that require attribution. Profile links to that page.
 
+## Exercise demos
+
+`python manage.py build_demo_library` picks one demo per official exercise and never a wrong one. It is a dry run by default and writes `reports/demo_library_plan.csv` (one row per exercise) and `reports/demo_library_review.csv` (near misses for a person to check). Add `--apply` to download and save.
+
+Priority, first match wins:
+
+1. A video a manager uploaded. Never replaced.
+2. An exact-match CC0 clip from [namnq/workout-free-videos](https://github.com/namnq/workout-free-videos) (jsDelivr, with GitHub raw as a mirror). Checksums are verified.
+3. An exact-match [wger](https://wger.de/en/software/api) video (`/api/v2/video/`), with licence, author and source URL kept. `--wger-stream` links it instead of downloading it.
+4. An exact-match start/end photo pair from [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) (Unlicense), shown as a slow crossfade labelled "Photo demo".
+5. Two or more wger images of the same exercise, shown the same way.
+6. Nothing: the page shows the cover and steps. There is no muscle-group fallback.
+
+A candidate is accepted only when the normalised name similarity is at least 0.92, no variant word (incline, sumo, single-leg and so on) appears on one side only, the primary muscle maps to ours, and the equipment is compatible. Anything weaker goes to the review report. To approve a near miss, copy its `approve_with` value into `apps/exercises/demos/overrides.json`; the same file can block a source or a candidate, or force no demo. `--only SLUG` runs one exercise and `--skip STEP` leaves a source out. With `--apply`, the run stops if a source fails to load, so a network error cannot downgrade demos.
+
+`seed_exercise_videos` is kept as an alias for `build_demo_library --apply`.
+
 ## Tests
 
 ```bash
