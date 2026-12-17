@@ -27,5 +27,24 @@
         <p class="body-text">{% trans "No attributed reference covers yet." %}</p>
       {% endfor %}
     </section>
+    <h2 class="section-title">{% trans "Exercise demos" %}</h2>
+    <p class="body-text">
+      {% trans "Demo videos and photos that require attribution. CC0 clips and Free Exercise DB photos need no credit." %}
+    </p>
+    <section class="stack-sm">
+      {% for exercise in demos %}
+        <article class="card stack-sm">
+          <h3 class="text-base font-semibold">{{ exercise.name }}</h3>
+          <p class="body-text">{% trans "Source" %}: {{ exercise.get_demo_source_display }}</p>
+          <p class="body-text">{% trans "Author" %}: {{ exercise.demo_author|default:"—" }}</p>
+          <p class="body-text">{% trans "Licence" %}: {{ exercise.demo_license }}</p>
+          {% if exercise.demo_origin_url %}
+            <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{{ exercise.demo_origin_url }}" rel="noopener noreferrer" target="_blank">{% trans "Source page" %}</a>
+          {% endif %}
+        </article>
+      {% empty %}
+        <p class="body-text">{% trans "No attributed demos yet." %}</p>
+      {% endfor %}
+    </section>
   </article>
 {% endblock %}

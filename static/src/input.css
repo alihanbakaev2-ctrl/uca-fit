@@ -306,6 +306,29 @@
     @apply overflow-hidden;
   }
 
+  .demo-photos {
+    @apply relative overflow-hidden bg-black;
+  }
+
+  .demo-photo {
+    @apply absolute inset-0 h-full w-full object-contain;
+  }
+
+  .demo-photo-end {
+    animation: demo-crossfade 4s ease-in-out infinite;
+  }
+
+  .demo-photo-label {
+    @apply absolute left-3 top-3 rounded-full bg-ink/75 px-2.5 py-1 text-xs font-semibold text-white;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .demo-photo-end {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
   .exercise-media-fallback {
     @apply grid h-full w-full place-items-center bg-gradient-to-br from-sky-100 to-blue-200 dark:from-sky-950/80 dark:to-blue-900/60;
   }
@@ -418,6 +441,21 @@
     border-radius: 2px;
     pointer-events: none;
     animation: confetti-fall 1.5s ease-in forwards;
+  }
+}
+
+/* Start frame, hold, fade to end frame, hold, fade back. */
+@keyframes demo-crossfade {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  50%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

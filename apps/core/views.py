@@ -9,7 +9,7 @@ from django.views.generic import TemplateView
 
 from core.mixins import HtmxTemplateMixin, NavMixin
 from exercises.covers.matching import licence_needs_attribution
-from exercises.models import Exercise
+from exercises.models import DemoKind, DemoSource, Exercise
 from workouts.queries import mine_templates
 
 
@@ -55,6 +55,23 @@ class CreditsView(TemplateView):
                 continue
             rows.append(exercise)
         context["covers"] = rows
+        demos = []
+        for exercise in (
+            Exercise.objects.filter(
+                demo_source__in=[
+                    DemoSource.WGER,
+                    DemoSource.FREE_EXERCISE_DB,
+                    DemoSource.CC0_NAMNQ,
+                ]
+            )
+            .exclude(demo_kind__in=["", DemoKind.NONE])
+            .order_by("name")
+        ):
+            # wger image pairs can carry two licences joined with " + ".
+            parts = exercise.demo_license.split(" + ")
+            if exercise.has_demo and any(licence_needs_attribution(p) for p in parts):
+                demos.append(exercise)
+        context["demos"] = demos
         return context
 
 

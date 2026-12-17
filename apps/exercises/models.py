@@ -13,6 +13,8 @@ from django.utils.translation import gettext_lazy as _
 from core.choices import ExperienceLevel
 
 VIDEO_MAX_BYTES = 30 * 1024 * 1024
+# Folders that build_demo_library and the old seed_exercise_videos write to.
+PIPELINE_VIDEO_PREFIXES = ("exercise_videos/cc0/", "exercise_videos/wger/")
 COVER_MAX_BYTES = 2 * 1024 * 1024
 
 
@@ -69,6 +71,20 @@ class ExerciseStatus(models.TextChoices):
     PRIVATE = "private", _("Private")
     PENDING = "pending", _("Pending")
     REJECTED = "rejected", _("Rejected")
+
+
+class DemoKind(models.TextChoices):
+    VIDEO = "video", _("Video")
+    VIDEO_EXTERNAL = "video_external", _("External video")
+    PHOTOS = "photos", _("Photo demo")
+    NONE = "none", _("None")
+
+
+class DemoSource(models.TextChoices):
+    CC0_NAMNQ = "cc0_namnq", _("namnq/workout-free-videos (CC0)")
+    WGER = "wger", _("wger")
+    FREE_EXERCISE_DB = "free_exercise_db", _("Free Exercise DB")
+    OWN = "own", _("Uploaded by a manager")
 
 
 class ExerciseCategory(models.TextChoices):
@@ -156,6 +172,32 @@ class Exercise(models.Model):
         blank=True,
         validators=[validate_demo_video],
     )
+    demo_kind = models.CharField(
+        _("demo kind"),
+        max_length=16,
+        choices=DemoKind.choices,
+        blank=True,
+        help_text=_("Set by build_demo_library or a manager upload."),
+    )
+    demo_source = models.CharField(
+        _("demo source"),
+        max_length=20,
+        choices=DemoSource.choices,
+        blank=True,
+    )
+    demo_license = models.CharField(_("demo license"), max_length=64, blank=True)
+    demo_author = models.CharField(_("demo author"), max_length=200, blank=True)
+    demo_origin_url = models.URLField(_("demo origin URL"), max_length=500, blank=True)
+    demo_frame_start = models.ImageField(
+        _("demo start frame"),
+        upload_to="exercise_demo_frames/",
+        blank=True,
+    )
+    demo_frame_end = models.ImageField(
+        _("demo end frame"),
+        upload_to="exercise_demo_frames/",
+        blank=True,
+    )
     thumbnail = models.ImageField(
         _("thumbnail"),
         upload_to="exercise_thumbs/",
@@ -218,7 +260,49 @@ class Exercise(models.Model):
 
     @property
     def has_video(self) -> bool:
-        return bool(self.video_file)
+        if self.video_file:
+            return True
+        return self.demo_kind == DemoKind.VIDEO_EXTERNAL and bool(self.video_url)
+
+    @property
+    def demo_video_url(self) -> str | None:
+        if self.video_file:
+            return self.video_file.url
+        if self.demo_kind == DemoKind.VIDEO_EXTERNAL and self.video_url:
+            return self.video_url
+        return None
+
+    @property
+    def has_photo_demo(self) -> bool:
+        return (
+            not self.has_video
+            and self.demo_kind == DemoKind.PHOTOS
+            and bool(self.demo_frame_start)
+            and bool(self.demo_frame_end)
+        )
+
+    @property
+    def has_demo(self) -> bool:
+        return self.has_video or self.has_photo_demo
+
+    @property
+    def demo_is_own(self) -> bool:
+        """True for a video a person uploaded. The pipeline never replaces it."""
+
+        if not self.video_file:
+            return False
+        if self.demo_source == DemoSource.OWN:
+            return True
+        if self.demo_source:
+            return False
+        # Files from before demo_source existed: anything outside the folders
+        # the seed scripts write to was uploaded by a manager.
+        name = self.video_file.name or ""
+        return not name.startswith(PIPELINE_VIDEO_PREFIXES)
+
+    @property
+    def demo_credit_needed(self) -> bool:
+        return bool(self.demo_source) and self.demo_source != DemoSource.OWN
 
     @property
     def cover_url(self) -> str | None:

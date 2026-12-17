@@ -1,0 +1,3 @@
+{
+  "_readme": "Reviewed demo decisions keyed by exercise slug. {\"use\": \"<step>:<candidate_id>\"} pins a candidate from reports/demo_library_review.csv after a person checked it. {\"block\": [\"<step>\" or \"<step>:<candidate_id>\"]} skips a source or one candidate. {\"none\": true} forces cover and steps only. Steps: namnq, wger_video, fedb, wger_images."
+}
