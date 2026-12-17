@@ -49,7 +49,7 @@ def test_manifest_and_service_worker(client):
     assert manifest["Content-Type"].startswith("application/manifest+json")
     payload = manifest.json()
     assert payload["name"] == "UCA Fit"
-    assert payload["theme_color"] == "#0B3D91"
+    assert payload["theme_color"] == "#02050C"
     assert payload["display"] == "standalone"
 
     worker = client.get(reverse("core:service_worker"))

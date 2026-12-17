@@ -40,7 +40,7 @@ FLOOR_TYPE_ORDER = (
     ("pullup", _("Pull-up bar")),
     ("cardio", _("Cardio")),
 )
-_BLUE = "#0B3D91"
+_BLUE = "#4CC9FF"
 _TICK = "#94a3b8"
 
 

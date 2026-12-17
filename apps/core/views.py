@@ -12,6 +12,8 @@ from exercises.covers.matching import licence_needs_attribution
 from exercises.models import DemoKind, DemoSource, Exercise
 from workouts.queries import mine_templates
 
+from .player import player_status
+
 
 class HomeView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
     """Landing tab: the member's own workouts, newest first."""
@@ -23,6 +25,7 @@ class HomeView(LoginRequiredMixin, NavMixin, HtmxTemplateMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["workouts"] = mine_templates(self.request.user).order_by("-pk")
+        context["player"] = player_status(self.request.user)
         return context
 
 

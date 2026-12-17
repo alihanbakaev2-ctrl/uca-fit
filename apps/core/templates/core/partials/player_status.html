@@ -1,0 +1,68 @@
+{% load i18n %}
+<section class="sys-window" aria-labelledby="status-title">
+  <div class="sys-window-head">
+    <h2 id="status-title" class="sys-window-title">{% trans "Status" %}</h2>
+  </div>
+  <div class="flex items-center gap-4">
+    <div class="rank-badge rank-{{ player.rank|lower }}" aria-label="{% blocktrans with rank=player.rank %}Rank {{ rank }}{% endblocktrans %}">
+      <span class="rank-badge-inner">{{ player.rank }}</span>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="sys-label">{% trans "Rank" %} {{ player.rank }}</p>
+      <p class="truncate font-display text-xl font-bold uppercase tracking-[0.08em] text-slate-900 dark:text-white">
+        {{ user.profile.full_name|default:user.email }}
+      </p>
+      <div class="mt-1 flex items-baseline justify-between font-display text-sm font-bold uppercase tracking-[0.12em]">
+        <span class="text-slate-700 dark:text-primary-100">{% trans "Level" %} <span class="text-lg">{{ player.level }}</span></span>
+        <span class="tabular-nums text-slate-500 dark:text-primary-300/80">{{ player.xp }} / {{ player.xp_needed }} XP</span>
+      </div>
+      <div class="bar-track mt-1" role="progressbar" aria-valuemin="0" aria-valuemax="{{ player.xp_needed }}" aria-valuenow="{{ player.xp }}" aria-label="{% trans 'Experience to next level' %}">
+        <div class="bar-fill" style="width: {{ player.xp_percent }}%"></div>
+      </div>
+    </div>
+  </div>
+  <div class="stat-grid mt-4">
+    <div class="stat-cell">
+      <span class="stat-key">{% trans "Clears" %}</span>
+      <span class="stat-value">{{ player.total_workouts }}</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-key">{% trans "Streak" %}</span>
+      <span class="stat-value">{{ player.streak }}</span>
+    </div>
+    <div class="stat-cell">
+      <span class="stat-key">{% trans "Week" %}</span>
+      <span class="stat-value">{{ player.week }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="sys-window" aria-labelledby="quest-title">
+  <div class="sys-window-head">
+    <h2 id="quest-title" class="sys-window-title"><span class="sys-window-icon" aria-hidden="true">!</span>{% trans "Daily quest" %}</h2>
+  </div>
+  <p class="mb-2 text-center font-display text-sm font-bold uppercase tracking-[0.18em] text-slate-600 dark:text-primary-200">{% trans "Goals" %}</p>
+  <ul class="divide-y divide-slate-200 dark:divide-primary-300/15">
+    {% for quest in player.daily_quests %}
+      <li class="quest-row">
+        <span class="quest-name">{{ quest.name }}</span>
+        <span class="flex items-center gap-3">
+          <span class="quest-count">[{{ quest.shown }}/{{ quest.target }}]</span>
+          <span class="quest-check {% if quest.done %}quest-check-done{% endif %}" aria-label="{% if quest.done %}{% trans 'Done' %}{% else %}{% trans 'Not done' %}{% endif %}">{% if quest.done %}✓{% endif %}</span>
+        </span>
+      </li>
+    {% endfor %}
+    <li class="quest-row">
+      <span class="quest-name">{% trans "Weekly" %}: {{ player.weekly_quest.name }}</span>
+      <span class="flex items-center gap-3">
+        <span class="quest-count">[{{ player.weekly_quest.shown }}/{{ player.weekly_quest.target }}]</span>
+        <span class="quest-check {% if player.weekly_quest.done %}quest-check-done{% endif %}" aria-label="{% if player.weekly_quest.done %}{% trans 'Done' %}{% else %}{% trans 'Not done' %}{% endif %}">{% if player.weekly_quest.done %}✓{% endif %}</span>
+      </span>
+    </li>
+  </ul>
+  {% if player.daily_done %}
+    <p class="quest-reward">{% trans "Daily quest complete." %}</p>
+  {% else %}
+    <p class="quest-warning">{% trans "Finish today's goals to keep your streak alive." %}</p>
+  {% endif %}
+</section>

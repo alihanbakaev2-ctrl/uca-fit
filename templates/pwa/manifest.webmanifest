@@ -7,8 +7,8 @@
   "start_url": "{% url 'core:home' %}",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#070B14",
-  "theme_color": "#0B3D91",
+  "background_color": "#02050C",
+  "theme_color": "#02050C",
   "lang": "en",
   "icons": [
     {

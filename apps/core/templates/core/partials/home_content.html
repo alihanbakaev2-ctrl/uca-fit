@@ -1,5 +1,8 @@
 {% load i18n %}
 <div class="stack">
+  {% if player %}
+    {% include "core/partials/player_status.html" %}
+  {% endif %}
   <header class="flex items-center justify-between gap-3">
     <h1 class="page-title">{% trans "My workouts" %}</h1>
     <a class="btn btn-primary shrink-0" href="{% url 'workouts:create' %}">{% trans "New workout" %}</a>

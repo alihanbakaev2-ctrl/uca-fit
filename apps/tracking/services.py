@@ -138,11 +138,11 @@ RANGE_KEYS = ("4w", "3m", "6m", "1y", "all")
 _VOLUME = DecimalField(max_digits=12, decimal_places=2)
 _TICK = "#94a3b8"
 _GRID = "rgba(148, 163, 184, 0.25)"
-_BLUE = "#0B3D91"
-_ORANGE = "#FF7A1A"
+_BLUE = "#4CC9FF"
+_VIOLET = "#A78BFA"
 _MUSCLE_COLORS = (
-    "#0B3D91",
-    "#FF7A1A",
+    "#4CC9FF",
+    "#A78BFA",
     "#1D9E75",
     "#C83E4D",
     "#7C5CBF",
@@ -329,7 +329,7 @@ def exercise_trend(user, exercise_id: int, *, start: date | None, end: date) -> 
         labels,
         [
             _series("Weight", weights, _BLUE),
-            _series("1RM", epleys, _ORANGE),
+            _series("1RM", epleys, _VIOLET),
             _series("Volume", volumes, "#1D9E75"),
         ],
     )
@@ -355,7 +355,7 @@ def body_trend(user) -> dict:
                     float(row.waist_cm) if row.waist_cm is not None else None
                     for row in rows
                 ],
-                _ORANGE,
+                _VIOLET,
             ),
         ],
     )
@@ -480,7 +480,7 @@ def _weekly_chart(user, *, start: date | None, end: date, metric: str) -> dict:
         values.append(float(value) if metric == "volume" else int(value))
         cursor += timedelta(days=7)
     if metric == "volume":
-        return _line_chart(labels, [_series("Volume", values, _ORANGE)])
+        return _line_chart(labels, [_series("Volume", values, _VIOLET)])
     return _bar_chart(labels, values)
 
 

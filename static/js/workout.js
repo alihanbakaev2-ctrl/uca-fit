@@ -235,7 +235,7 @@ function createWorkoutStore(server) {
           this.toast = "";
         }
       }, 2800);
-      const colors = ["#ff7a1a", "#0b3d91", "#ffffff", "#ffd166", "#06d6a0"];
+      const colors = ["#4cc9ff", "#1e90ff", "#ffffff", "#a78bfa", "#bfefff"];
       for (let index = 0; index < 28; index += 1) {
         const piece = document.createElement("span");
         piece.className = "confetti-piece";

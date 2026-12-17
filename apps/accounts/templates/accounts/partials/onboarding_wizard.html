@@ -3,7 +3,7 @@
   <div>
     <div class="flex gap-1.5" role="progressbar" aria-valuemin="1" aria-valuemax="5" aria-valuenow="{{ progress }}">
       {% for marker in "12345" %}
-        <span class="h-1.5 flex-1 rounded-full {% if forloop.counter <= progress %}bg-accent-500{% else %}bg-slate-300 dark:bg-white/15{% endif %}"></span>
+        <span class="h-1.5 flex-1 {% if forloop.counter <= progress %}bg-primary-400 dark:shadow-[0_0_8px_#4cc9ff]{% else %}bg-slate-300 dark:bg-white/15{% endif %}"></span>
       {% endfor %}
     </div>
     <p class="body-text mt-3">
