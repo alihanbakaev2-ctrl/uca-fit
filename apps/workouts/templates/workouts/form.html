@@ -4,7 +4,7 @@
 {% block main %}
   <form class="stack" method="post" action="{% url 'workouts:create' %}">
     {% csrf_token %}
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'workouts:index' %}">{% trans "Workouts" %}</a>
+    <a class="sys-link" href="{% url 'workouts:index' %}">{% trans "Workouts" %}</a>
     <h1 class="page-title">{% trans "New workout" %}</h1>
     {% for error in form.non_field_errors %}
       <p class="text-sm text-red-600 dark:text-red-300">{{ error }}</p>

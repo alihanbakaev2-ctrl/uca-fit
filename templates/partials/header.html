@@ -1,7 +1,7 @@
 {% load i18n %}
 <header class="app-header sticky top-0 z-30 border-b border-slate-200/80 bg-slate-100/90 px-4 backdrop-blur dark:border-white/10 dark:bg-ink/90 pt-[env(safe-area-inset-top)]">
   <div class="flex h-14 items-center justify-between">
-    <a href="{% url 'core:home' %}" class="flex items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500">
+    <a href="{% url 'core:home' %}" class="flex items-center gap-2 rounded-[var(--radius-card)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500">
       <span class="brand-mark">
         {% include "components/icon.html" with name="dumbbell" icon_class="h-5 w-5" %}
       </span>

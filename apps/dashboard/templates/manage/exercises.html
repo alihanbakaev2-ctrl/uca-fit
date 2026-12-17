@@ -7,7 +7,7 @@
     <a class="btn btn-primary" href="{% url 'manage:exercise_new' %}">{% trans "Add" %}</a>
   </div>
   {% if pending_count %}
-    <p class="text-sm font-semibold text-primary-600 dark:text-primary-300">{% blocktrans count count=pending_count %}{{ count }} suggestion waiting{% plural %}{{ count }} suggestions waiting{% endblocktrans %}</p>
+    <p class="sys-link">{% blocktrans count count=pending_count %}{{ count }} suggestion waiting{% plural %}{{ count }} suggestions waiting{% endblocktrans %}</p>
   {% endif %}
   <form class="card grid gap-3" method="get">
     <label class="block text-sm font-semibold">

@@ -1,6 +1,6 @@
 {% load i18n static %}
 {% if exercise.has_youtube %}
-  <div class="relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-black">
+  <div class="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-card)] bg-black">
     <iframe
       class="absolute inset-0 h-full w-full"
       src="{{ exercise.youtube_embed_url }}"
@@ -12,7 +12,7 @@
   </div>
 {% elif exercise.has_video %}
   <video
-    class="aspect-[4/3] w-full rounded-3xl bg-black"
+    class="aspect-[4/3] w-full rounded-[var(--radius-card)] bg-black"
     controls
     playsinline
     muted
@@ -23,20 +23,20 @@
     src="{{ exercise.demo_video_url }}"
   ></video>
 {% elif exercise.has_photo_demo %}
-  <figure class="demo-photos aspect-[4/3] w-full rounded-3xl" role="img" aria-label="{% trans 'Photo demo: start and end position' %}">
+  <figure class="demo-photos aspect-[4/3] w-full rounded-[var(--radius-card)]" role="img" aria-label="{% trans 'Photo demo: start and end position' %}">
     <img class="demo-photo" src="{{ exercise.demo_frame_start.url }}" alt="">
     <img class="demo-photo demo-photo-end" src="{{ exercise.demo_frame_end.url }}" alt="">
     <figcaption class="demo-photo-label">{% trans "Photo demo" %}</figcaption>
   </figure>
 {% elif exercise.cover_url %}
   <img
-    class="aspect-[4/3] w-full rounded-3xl object-cover"
+    class="aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover"
     src="{{ exercise.cover_url }}"
     alt=""
     loading="lazy"
   >
 {% else %}
-  <div class="exercise-media-fallback aspect-[4/3] w-full rounded-3xl">
+  <div class="exercise-media-fallback aspect-[4/3] w-full rounded-[var(--radius-card)]">
     <img
       src="{% static 'img/muscles/' %}{{ exercise.primary_muscle }}.svg"
       alt=""

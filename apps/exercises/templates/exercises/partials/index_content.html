@@ -44,7 +44,7 @@
   {% if active_group %}
     <header class="flex items-center gap-3">
       <a
-        class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-lg font-semibold text-primary-600 dark:text-primary-300"
+        class="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-card)] text-lg font-semibold text-primary-600 dark:text-primary-300"
         href="{% url 'exercises:index' %}?tab={{ library_tab }}"
         hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}"
         hx-target="#exercise-library"
@@ -117,7 +117,7 @@
       <div class="grid grid-cols-2 gap-3">
         {% for group in muscle_groups %}
           <a
-            class="card flex h-36 flex-row items-stretch justify-between overflow-hidden rounded-2xl p-4 transition active:scale-[0.98]"
+            class="card flex h-36 flex-row items-stretch justify-between overflow-hidden rounded-[var(--radius-card)] p-4 transition active:scale-[0.98]"
             href="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
             hx-get="{% url 'exercises:index' %}?tab={{ library_tab }}&muscle={{ group.value }}"
             hx-target="#exercise-library"

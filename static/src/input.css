@@ -1066,6 +1066,229 @@
     font-family: var(--font-display);
   }
 
+  .stat-cell-lg {
+    @apply items-start px-3 py-3;
+  }
+
+  .stat-cell-lg .stat-value {
+    @apply text-3xl;
+  }
+
+  .stat-unit {
+    @apply ml-1 text-sm font-bold uppercase tracking-[0.1em] text-slate-500 dark:text-primary-300/80;
+  }
+
+  .dark .stat-unit {
+    text-shadow: none;
+  }
+
+  .stat-note {
+    font-family: var(--font-display);
+    @apply text-xs font-semibold uppercase tracking-[0.12em] text-slate-500 dark:text-[#8fb4cf];
+  }
+
+  .dark .stat-cell {
+    background: linear-gradient(180deg, rgb(76 201 255 / 0.07), rgb(76 201 255 / 0.01));
+    box-shadow: inset 0 0 14px rgb(30 144 255 / 0.08);
+  }
+
+  .chart-label,
+  .field-label {
+    font-family: var(--font-display);
+    @apply text-[13px] font-bold uppercase tracking-[0.16em] text-slate-600 dark:text-primary-200;
+  }
+
+  .chart-frame {
+    @apply relative;
+  }
+
+  .dark .chart-frame {
+    padding: 0.35rem;
+    border: 1px solid rgb(76 201 255 / 0.14);
+    background:
+      linear-gradient(rgb(140 222 255 / 0.7), rgb(140 222 255 / 0.7)) top left / 8px 1px no-repeat,
+      linear-gradient(rgb(140 222 255 / 0.7), rgb(140 222 255 / 0.7)) top left / 1px 8px no-repeat,
+      linear-gradient(rgb(140 222 255 / 0.7), rgb(140 222 255 / 0.7)) bottom right / 8px 1px no-repeat,
+      linear-gradient(rgb(140 222 255 / 0.7), rgb(140 222 255 / 0.7)) bottom right / 1px 8px no-repeat,
+      rgb(1 6 16 / 0.55);
+    box-sizing: content-box;
+  }
+
+  .sys-link {
+    font-family: var(--font-display);
+    @apply text-sm font-bold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-300;
+  }
+
+  .dark .sys-link {
+    text-shadow: 0 0 8px rgb(76 201 255 / 0.6);
+  }
+
+  .record-row {
+    @apply rounded-[var(--radius-card)] border border-slate-200 bg-slate-50 px-3 py-3;
+  }
+
+  .dark .record-row {
+    border-color: rgb(76 201 255 / 0.2);
+    border-left: 2px solid var(--color-sys);
+    background: linear-gradient(90deg, rgb(76 201 255 / 0.1), rgb(76 201 255 / 0.02));
+  }
+
+  .record-value {
+    font-family: var(--font-display);
+    @apply shrink-0 text-right text-xl font-bold tabular-nums text-slate-900 dark:text-white;
+  }
+
+  .dark .record-value {
+    text-shadow: 0 0 10px rgb(76 201 255 / 0.6);
+  }
+
+  .record-unit {
+    @apply block text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500 dark:text-primary-300/80;
+  }
+
+  /* Workout logger */
+  .dark .logger-bar {
+    border-bottom-color: rgb(76 201 255 / 0.35);
+    background: rgb(2 6 16 / 0.92);
+    box-shadow: 0 6px 20px rgb(30 144 255 / 0.15);
+  }
+
+  .logger-clock {
+    font-family: var(--font-display);
+    @apply text-2xl font-bold tabular-nums text-slate-900 dark:text-white;
+  }
+
+  .dark .logger-clock {
+    color: #bfefff;
+    text-shadow: 0 0 10px rgb(76 201 255 / 0.9);
+  }
+
+  .set-number {
+    font-family: var(--font-display);
+    @apply inline-grid h-7 min-w-7 place-items-center border border-slate-300 px-1 text-sm font-bold dark:border-primary-300/50 dark:text-primary-100;
+  }
+
+  .set-check {
+    @apply grid min-h-14 min-w-14 place-items-center rounded-[var(--radius-card)] border border-slate-300 bg-slate-200 text-lg font-bold text-slate-700 transition;
+  }
+
+  .dark .set-check {
+    border-color: rgb(76 201 255 / 0.35);
+    background: rgb(76 201 255 / 0.06);
+    color: rgb(140 222 255 / 0.7);
+  }
+
+  .set-check-done {
+    @apply border-primary-500 bg-primary-500 text-white;
+  }
+
+  .dark .set-check-done {
+    border-color: #a0e4ff;
+    background: linear-gradient(180deg, rgb(31 168 245 / 0.95), rgb(11 100 196 / 0.95));
+    color: #fff;
+    box-shadow: 0 0 16px rgb(76 201 255 / 0.7), inset 0 0 10px rgb(191 233 255 / 0.3);
+    text-shadow: 0 0 6px #fff;
+  }
+
+  .set-badge {
+    @apply grid h-7 w-7 place-items-center bg-emerald-500 text-sm font-bold text-white;
+  }
+
+  .dark .set-badge {
+    background: rgb(52 211 153 / 0.15);
+    border: 1px solid rgb(52 211 153 / 0.8);
+    color: #6ee7b7;
+    box-shadow: 0 0 10px rgb(52 211 153 / 0.6);
+  }
+
+  .rest-pill {
+    font-family: var(--font-display);
+    @apply rounded-[var(--radius-card)] bg-primary-500 px-7 py-3 text-2xl font-bold tabular-nums tracking-[0.1em] text-white shadow-lg;
+  }
+
+  .dark .rest-pill {
+    border: 1px solid #a0e4ff;
+    background: rgb(4 18 40 / 0.95);
+    color: #bfefff;
+    box-shadow: 0 0 24px rgb(76 201 255 / 0.6), inset 0 0 14px rgb(76 201 255 / 0.25);
+    text-shadow: 0 0 10px rgb(76 201 255 / 0.9);
+  }
+
+  .sys-toast {
+    @apply rounded-[var(--radius-card)] bg-ink text-white shadow-2xl;
+  }
+
+  .dark .sys-toast {
+    border: 1px solid rgb(251 191 36 / 0.7);
+    background: linear-gradient(180deg, rgb(40 28 6 / 0.95), rgb(10 8 2 / 0.97));
+    box-shadow: 0 0 26px rgb(251 191 36 / 0.45), inset 0 0 16px rgb(251 191 36 / 0.15);
+    color: #fde68a;
+  }
+
+  .dark .sys-sheet {
+    border-bottom: 0;
+  }
+
+  /* Achievements */
+  .badge-icon {
+    @apply grid h-12 w-12 place-items-center border border-slate-200 text-2xl dark:border-primary-300/30;
+  }
+
+  .badge-status {
+    font-family: var(--font-display);
+    @apply text-xs font-bold uppercase tracking-[0.16em] text-slate-400;
+  }
+
+  .badge-status-earned {
+    @apply text-amber-600 dark:text-amber-300;
+  }
+
+  .badge-locked {
+    @apply opacity-55;
+  }
+
+  .badge-locked .badge-icon {
+    filter: grayscale(1);
+  }
+
+  .dark .badge-earned {
+    --bk: rgb(253 224 71 / 0.95);
+    border-color: rgb(251 191 36 / 0.55);
+    box-shadow:
+      0 0 20px rgb(251 191 36 / 0.25),
+      inset 0 0 22px rgb(251 191 36 / 0.1);
+  }
+
+  .dark .badge-earned .badge-icon {
+    border-color: rgb(251 191 36 / 0.6);
+    background: radial-gradient(circle, rgb(251 191 36 / 0.25), transparent 70%);
+    box-shadow: 0 0 14px rgb(251 191 36 / 0.4);
+  }
+
+  .dark .badge-status-earned {
+    text-shadow: 0 0 8px rgb(251 191 36 / 0.7);
+  }
+
+  /* File inputs */
+  input[type="file"] {
+    @apply text-sm text-slate-600 dark:text-[#8fb4cf];
+  }
+
+  input[type="file"]::file-selector-button {
+    font-family: var(--font-display);
+    @apply mr-3 min-h-10 cursor-pointer rounded-[var(--radius-card)] border border-slate-300 bg-slate-100 px-3 text-sm font-bold uppercase tracking-[0.1em] text-slate-800;
+  }
+
+  .dark input[type="file"]::file-selector-button {
+    border-color: rgb(76 201 255 / 0.45);
+    background: rgb(76 201 255 / 0.08);
+    color: #bfe9ff;
+  }
+
+  .dark input[type="date"] {
+    color-scheme: dark;
+  }
+
   /* Modal window */
   .dark .sys-modal {
     border-color: rgb(76 201 255 / 0.6);

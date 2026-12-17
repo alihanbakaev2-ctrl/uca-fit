@@ -11,7 +11,7 @@
   <section class="card stack-sm">
     <div class="flex items-center justify-between gap-3">
       <h2 class="section-title">{% trans "Equipment" %}</h2>
-      <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'gym:equipment' %}">{% trans "What's in our gym" %}</a>
+      <a class="sys-link" href="{% url 'gym:equipment' %}">{% trans "What's in our gym" %}</a>
     </div>
     {% for item in equipment %}
       <p class="text-sm">

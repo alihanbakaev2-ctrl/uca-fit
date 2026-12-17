@@ -3,7 +3,7 @@
 {% block title %}{{ program.name }} · UCA Fit{% endblock %}
 {% block main %}
   <div class="stack">
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'workouts:index' %}?tab=programs">{% trans "Programs" %}</a>
+    <a class="sys-link" href="{% url 'workouts:index' %}?tab=programs">{% trans "Programs" %}</a>
     <h1 class="page-title">{{ program.name }}</h1>
     <p class="body-text">
       {% blocktrans with weeks=program.weeks days=program.days_per_week %}{{ weeks }} weeks · {{ days }} days a week{% endblocktrans %}

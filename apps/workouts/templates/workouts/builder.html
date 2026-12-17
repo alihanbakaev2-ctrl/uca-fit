@@ -3,11 +3,11 @@
 {% block title %}{{ workout.name }} · UCA Fit{% endblock %}
 {% block main %}
   <div class="stack">
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% if official %}{% url 'manage:templates' %}{% else %}{% url 'workouts:index' %}{% endif %}">{% if official %}{% trans "Templates" %}{% else %}{% trans "Workouts" %}{% endif %}</a>
+    <a class="sys-link" href="{% if official %}{% url 'manage:templates' %}{% else %}{% url 'workouts:index' %}{% endif %}">{% if official %}{% trans "Templates" %}{% else %}{% trans "Workouts" %}{% endif %}</a>
     {% include "workouts/partials/template_form.html" %}
     <div class="flex flex-wrap gap-2">
       {% if official %}
-        <p class="text-sm font-semibold text-primary-600 dark:text-primary-300">{% trans "Official template" %}</p>
+        <p class="sys-link">{% trans "Official template" %}</p>
       {% else %}
         {% include "workouts/partials/share_button.html" with template=workout %}
       {% endif %}

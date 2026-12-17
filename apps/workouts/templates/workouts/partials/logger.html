@@ -1,13 +1,13 @@
 {% load i18n %}
 {{ plan|json_script:"workout-plan" }}
 <div class="stack" x-data>
-  <div class="sticky top-0 z-30 border-b border-slate-200/80 bg-slate-100/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur dark:border-white/10 dark:bg-ink/95">
+  <div class="logger-bar sticky top-0 z-30 border-b border-slate-200/80 bg-slate-100/95 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur dark:border-white/10 dark:bg-ink/95">
     <div class="flex items-center gap-2">
-      <p class="min-w-16 text-lg font-semibold tabular-nums" x-text="$store.workout.clock">0:00</p>
+      <p class="logger-clock min-w-16" x-text="$store.workout.clock">0:00</p>
       <label class="min-w-0 flex-1">
         <span class="sr-only">{% trans "Session name" %}</span>
         <input
-          class="w-full bg-transparent text-center text-base font-semibold outline-none"
+          class="w-full bg-transparent text-center font-display text-lg font-bold uppercase tracking-[0.08em] outline-none"
           maxlength="160"
           x-model="$store.workout.session.name"
           @change="$store.workout.saveName()"
@@ -47,34 +47,34 @@
     <template x-for="exercise in $store.workout.exercises" :key="exercise.id">
       <section class="card stack-sm" :data-exercise-id="exercise.id" x-data="{ open: true }">
         <div class="flex items-start gap-2">
-          <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-slate-500" data-drag-handle aria-label="{% trans 'Reorder' %}">
+          <button type="button" class="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-card)] text-slate-500" data-drag-handle aria-label="{% trans 'Reorder' %}">
             {% include "components/icon.html" with name="grip" icon_class="h-5 w-5" %}
           </button>
           <button type="button" class="min-w-0 flex-1 text-left" @click="open = !open" :aria-expanded="open">
             <span class="block section-title" x-text="exercise.name"></span>
             <span class="body-text" x-text="exercise.muscle"></span>
           </button>
-          <button type="button" class="grid h-11 w-11 place-items-center rounded-2xl text-slate-500" @click="$store.workout.move(exercise, -1)" aria-label="{% trans 'Move up' %}">↑</button>
-          <button type="button" class="grid h-11 w-11 place-items-center rounded-2xl text-slate-500" @click="$store.workout.move(exercise, 1)" aria-label="{% trans 'Move down' %}">↓</button>
+          <button type="button" class="grid h-11 w-11 place-items-center rounded-[var(--radius-card)] text-slate-500" @click="$store.workout.move(exercise, -1)" aria-label="{% trans 'Move up' %}">↑</button>
+          <button type="button" class="grid h-11 w-11 place-items-center rounded-[var(--radius-card)] text-slate-500" @click="$store.workout.move(exercise, 1)" aria-label="{% trans 'Move down' %}">↓</button>
         </div>
         <div class="space-y-4" x-show="open">
           <template x-for="set in exercise.sets" :key="(set.id || 'new') + '-' + set.set_number">
             <div class="logger-set" :class="set.done ? 'logger-set-done' : ''">
               <div class="flex items-center justify-between gap-2">
                 <p class="text-sm font-semibold">
-                  <span x-text="set.warmup ? 'W' : set.set_number"></span>
+                  <span class="set-number" x-text="set.warmup ? 'W' : set.set_number"></span>
                   <span class="ml-2 font-medium text-slate-500">{% trans "Previous" %} <span x-text="set.previous ? set.previous.weight + ' × ' + set.previous.reps : '—'"></span></span>
                 </p>
                 <div class="flex items-center gap-2">
                   <span
-                    class="grid h-8 w-8 place-items-center rounded-full bg-primary-500 text-sm font-bold text-white"
+                    class="set-badge"
                     x-show="set.done"
                     x-cloak
                     aria-hidden="true"
                   >✓</span>
                   <button
                     type="button"
-                    class="min-h-11 rounded-2xl px-3 text-sm font-semibold"
+                    class="min-h-11 rounded-[var(--radius-card)] px-3 text-sm font-semibold"
                     :class="set.warmup ? 'bg-primary-500/15 text-primary-600 dark:text-primary-300' : 'text-slate-500'"
                     :aria-pressed="set.warmup ? 'true' : 'false'"
                     @click="$store.workout.markWarmup(exercise, set)"
@@ -122,7 +122,7 @@
                     <p class="body-text" x-show="set.plate_label" x-text="set.plate_label"></p>
                   </div>
                 </template>
-                <p class="text-sm font-semibold text-primary-600 dark:text-primary-300" x-show="set.notice" x-text="set.notice"></p>
+                <p class="sys-link" x-show="set.notice" x-text="set.notice"></p>
               </div>
               <div class="grid items-center gap-2" :class="exercise.loading && exercise.loading.mode === 'cardio' ? 'grid-cols-[1fr_3.5rem]' : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_3.5rem]'">
                 <div class="logger-stepper" x-show="!exercise.loading || (exercise.loading.mode !== 'cardio' && !exercise.loading.options)">
@@ -138,8 +138,8 @@
                 <input class="logger-input" inputmode="decimal" placeholder="{% trans 'RPE' %}" x-model="set.rpe" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'RPE' %}">
                 <button
                   type="button"
-                  class="grid min-h-14 min-w-14 place-items-center rounded-2xl text-lg font-bold"
-                  :class="set.done ? 'bg-primary-500 text-white' : 'bg-slate-200 text-slate-700 dark:bg-white/10 dark:text-slate-100'"
+                  class="set-check"
+                  :class="set.done ? 'set-check-done' : ''"
                   :aria-pressed="set.done ? 'true' : 'false'"
                   aria-label="{% trans 'Complete set' %}"
                   @click="$store.workout.toggle(exercise, set)"
@@ -171,7 +171,7 @@
 
 <button
   type="button"
-  class="fixed bottom-4 left-1/2 z-40 -translate-x-1/2 rounded-full bg-primary-500 px-6 py-3.5 text-xl font-semibold tabular-nums text-white shadow-lg"
+  class="rest-pill fixed bottom-4 left-1/2 z-40 -translate-x-1/2"
   x-show="$store.workout.restLeft > 0 && !$store.sheet.is('rest-timer')"
   x-cloak
   @click="$store.sheet.open('rest-timer')"
@@ -179,7 +179,7 @@
 ></button>
 
 <div
-  class="pointer-events-none fixed left-1/2 top-24 z-50 flex w-[min(100%,24rem)] -translate-x-1/2 items-center gap-3 rounded-[var(--radius-card)] bg-ink px-4 py-3 text-white shadow-2xl"
+  class="pointer-events-none fixed left-1/2 top-24 z-50 flex w-[min(100%,24rem)] -translate-x-1/2 items-center gap-3 sys-toast px-4 py-3"
   role="status"
   x-show="$store.workout.toast"
   x-cloak

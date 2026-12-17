@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block manage_title %}{% trans "Program" %}{% endblock %}
 {% block manage_main %}
-  <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'manage:programs' %}">{% trans "Programs" %}</a>
+  <a class="sys-link" href="{% url 'manage:programs' %}">{% trans "Programs" %}</a>
   <h1 class="page-title">{% if program %}{{ program.name }}{% else %}{% trans "New program" %}{% endif %}</h1>
   <form class="stack" method="post">
     {% csrf_token %}

@@ -2,12 +2,12 @@
 {% if records %}
   <ul class="space-y-2">
     {% for row in records %}
-      <li class="flex items-center justify-between gap-3 rounded-2xl bg-slate-100 px-3 py-3 dark:bg-white/5">
+      <li class="flex items-center justify-between gap-3 record-row">
         <div class="min-w-0">
           <p class="truncate font-semibold">{{ row.exercise.name }}</p>
-          <p class="text-sm text-slate-500">{{ row.completed_at|date:"N j, Y" }} · {{ row.weight_kg }} × {{ row.reps }}</p>
+          <p class="text-sm text-slate-500 dark:text-[#8fb4cf]">{{ row.completed_at|date:"N j, Y" }} · {{ row.weight_kg }} × {{ row.reps }}</p>
         </div>
-        <p class="shrink-0 text-right text-sm font-semibold tabular-nums">{{ row.estimated_1rm }} <span class="block text-xs font-medium text-slate-500">{% trans "1RM" %}</span></p>
+        <p class="record-value">{{ row.estimated_1rm }} <span class="record-unit">{% trans "1RM" %}</span></p>
       </li>
     {% endfor %}
   </ul>

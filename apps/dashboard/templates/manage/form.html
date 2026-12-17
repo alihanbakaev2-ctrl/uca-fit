@@ -2,7 +2,7 @@
 {% load i18n %}
 {% block manage_title %}{{ heading }}{% endblock %}
 {% block manage_main %}
-  <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{{ back_url }}">{% trans "Back" %}</a>
+  <a class="sys-link" href="{{ back_url }}">{% trans "Back" %}</a>
   <h1 class="page-title">{{ heading }}</h1>
   <form class="stack" method="post">
     {% csrf_token %}

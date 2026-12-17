@@ -5,12 +5,12 @@
   x-on:keydown.escape.window="$store.sheet.close()"
   class="fixed inset-0 z-50"
 >
-  <div class="absolute inset-0 bg-slate-950/60" @click="$store.sheet.close()"></div>
+  <div class="absolute inset-0 bg-slate-950/70 backdrop-blur-sm" @click="$store.sheet.close()"></div>
   <div
     role="dialog"
     aria-modal="true"
     aria-labelledby="sheet-{{ sheet_id }}-title"
-    class="absolute inset-x-0 bottom-0 mx-auto w-full max-w-lg rounded-t-3xl border border-slate-200 bg-white p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-white/10 dark:bg-panel"
+    class="sys-modal sys-sheet absolute inset-x-0 bottom-0 mx-auto w-full max-w-lg rounded-t-[var(--radius-card)] border border-slate-200 bg-white p-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-white/10 dark:bg-panel"
     x-transition:enter="transition ease-out duration-200"
     x-transition:enter-start="translate-y-8 opacity-0"
     x-transition:enter-end="translate-y-0 opacity-100"
@@ -18,10 +18,10 @@
     x-transition:leave-start="translate-y-0 opacity-100"
     x-transition:leave-end="translate-y-8 opacity-0"
   >
-    <div class="mx-auto mb-3 h-1.5 w-12 rounded-full bg-slate-300 dark:bg-white/20"></div>
+    <div class="mx-auto mb-3 h-1 w-12 bg-slate-300 dark:bg-primary-300/60 dark:shadow-[0_0_8px_#4cc9ff]"></div>
     <div class="flex items-center justify-between gap-3">
-      <h2 id="sheet-{{ sheet_id }}-title" class="text-lg font-semibold tracking-tight">{{ sheet_title }}</h2>
-      <button type="button" class="grid h-11 w-11 place-items-center rounded-2xl text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10" @click="$store.sheet.close()" aria-label="{% trans 'Close' %}">
+      <h2 id="sheet-{{ sheet_id }}-title" class="section-title">{{ sheet_title }}</h2>
+      <button type="button" class="grid h-11 w-11 place-items-center rounded-[var(--radius-card)] text-slate-600 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-white/10" @click="$store.sheet.close()" aria-label="{% trans 'Close' %}">
         {% include "components/icon.html" with name="close" icon_class="h-5 w-5" %}
       </button>
     </div>

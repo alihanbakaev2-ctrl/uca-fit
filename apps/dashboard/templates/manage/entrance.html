@@ -5,7 +5,7 @@
   <h1 class="page-title">{% trans "Entrance QR" %}</h1>
   {% if checkin_url %}
     <p class="body-text">{% trans "One static code for the door. Print the poster and post it at the entrance." %}</p>
-    <img class="w-full rounded-3xl bg-white" src="{% url 'manage:poster_png' %}" alt="{% trans 'Entrance check-in poster' %}">
+    <img class="w-full rounded-[var(--radius-card)] bg-white" src="{% url 'manage:poster_png' %}" alt="{% trans 'Entrance check-in poster' %}">
     <div class="flex gap-2">
       <a class="btn btn-primary flex-1" href="{% url 'manage:poster_png' %}" download>{% trans "PNG" %}</a>
       <a class="btn btn-secondary flex-1" href="{% url 'manage:poster_pdf' %}" download>{% trans "PDF" %}</a>

@@ -3,7 +3,7 @@
 {% block title %}{% trans "Delete my account" %} · UCA Fit{% endblock %}
 {% block main %}
   <article class="stack">
-    <a class="text-sm font-semibold text-primary-600 dark:text-primary-300" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
+    <a class="sys-link" href="{% url 'accounts:profile' %}">{% trans "Profile" %}</a>
     <h1 class="page-title">{% trans "Delete my account" %}</h1>
     <section class="card stack-sm">
       <p class="body-text">{% trans "This permanently removes your account. It also removes your workout sessions and sets, body measurements, progress photos including the files on disk, favorite exercises, custom exercises, achievements, and challenge entries. This cannot be undone." %}</p>
