@@ -58,7 +58,7 @@ def test_manifest_and_service_worker(client):
     assert worker["Service-Worker-Allowed"] == "/"
     assert b"/workouts/active/" in worker.content
     assert b"/workout/active/" in worker.content
-    assert b"uca-fit-shell-v8" in worker.content
+    assert b"uca-fit-shell-v9" in worker.content
     assert b"exercise_videos" in worker.content
     assert b".mp4" in worker.content
     assert b".webm" in worker.content
