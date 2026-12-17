@@ -33,10 +33,33 @@
     {% else %}
       <p class="body-text">{% trans "This workout has no exercises yet." %}</p>
     {% endif %}
-    <form method="post" action="{% url 'workouts:start' workout.pk %}">
-      {% csrf_token %}
-      <button class="btn btn-primary w-full" type="submit">{% trans "Start workout" %}</button>
-    </form>
+    {% if current_session %}
+      <section class="card stack-sm" id="workout-in-progress">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{% trans "Workout in progress" %}</p>
+        <h2 class="section-title">{{ current_session.name }}</h2>
+        <p class="body-text">
+          {% blocktrans with since=current_session.started_at|timesince %}Started {{ since }} ago{% endblocktrans %}
+          · {% blocktrans count counter=current_done %}{{ counter }} set done{% plural %}{{ counter }} sets done{% endblocktrans %}
+        </p>
+        <p class="body-text">{% trans "Only one workout can be open at a time. Resume it, or discard it to start this one." %}</p>
+        <a class="btn btn-primary w-full" href="{% url 'workouts:active' %}">{% trans "Resume current workout" %}</a>
+        <form
+          method="post"
+          action="{% url 'workouts:start' workout.pk %}"
+          data-confirm="{% trans 'Discard your current workout? Logged sets will be deleted.' %}"
+          onsubmit="return confirm(this.dataset.confirm)"
+        >
+          {% csrf_token %}
+          <input type="hidden" name="replace" value="1">
+          <button class="btn btn-secondary w-full" type="submit">{% trans "Discard it and start this one" %}</button>
+        </form>
+      </section>
+    {% else %}
+      <form method="post" action="{% url 'workouts:start' workout.pk %}">
+        {% csrf_token %}
+        <button class="btn btn-primary w-full" type="submit">{% trans "Start workout" %}</button>
+      </form>
+    {% endif %}
     {% if workout.owner_id == request.user.id %}
       <a class="btn btn-secondary w-full" href="{% url 'workouts:edit' workout.pk %}">{% trans "Edit" %}</a>
     {% else %}
