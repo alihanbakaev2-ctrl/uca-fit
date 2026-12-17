@@ -138,6 +138,14 @@ A candidate is accepted only when the normalised name similarity is at least 0.9
 
 `seed_exercise_videos` is kept as an alias for `build_demo_library --apply`.
 
+### YouTube demos
+
+Every catalogue exercise also has a short, hand-picked YouTube demo in `apps/exercises/demos/youtube_demos.json` (slug → video id, title, channel, length). Most clips are 10–30 seconds from PureGym, MuscleWiki and Rogue Fitness; cardio machines use roughly one-minute walkthroughs. The detail page embeds it from `youtube-nocookie.com`, muted, looping and without controls, and the catalogue uses the video's frame (`i.ytimg.com`) as the cover when there is no manager cover.
+
+What shows on the page, first match wins: a video a manager uploaded, then the YouTube demo, then pipeline clips and photo demos. Covers: a manager cover, then the YouTube frame, then reference photos.
+
+Migration `0005` and `import_exercises` (for new rows) fill `youtube_id` from the JSON. `python manage.py seed_youtube_demos` fills exercises that have none; `--overwrite` resets every one to the file and `--only SLUG` limits it. Managers can paste an id or any YouTube link into the exercise form, or clear it.
+
 ## Tests
 
 ```bash

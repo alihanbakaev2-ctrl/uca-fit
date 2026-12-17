@@ -6,11 +6,14 @@ import os
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import RegexValidator
 from django.db import models
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 from core.choices import ExperienceLevel
+
+from .demos import youtube
 
 VIDEO_MAX_BYTES = 30 * 1024 * 1024
 # Folders that build_demo_library and the old seed_exercise_videos write to.
@@ -166,6 +169,18 @@ class Exercise(models.Model):
         default=False,
     )
     video_url = models.URLField(_("video URL"), max_length=300, blank=True)
+    youtube_id = models.CharField(
+        _("YouTube video ID"),
+        max_length=11,
+        blank=True,
+        validators=[
+            RegexValidator(
+                r"^[A-Za-z0-9_-]{11}$", _("Enter an 11-character YouTube video ID.")
+            )
+        ],
+        help_text=_("Short demo embedded muted and looping. An uploaded video wins."),
+    )
+    youtube_channel = models.CharField(_("YouTube channel"), max_length=120, blank=True)
     video_file = models.FileField(
         _("demo video"),
         upload_to="exercise_videos/",
@@ -260,9 +275,33 @@ class Exercise(models.Model):
 
     @property
     def has_video(self) -> bool:
+        """An uploaded or pipeline video file/link (not YouTube)."""
+
         if self.video_file:
             return True
         return self.demo_kind == DemoKind.VIDEO_EXTERNAL and bool(self.video_url)
+
+    @property
+    def has_youtube(self) -> bool:
+        """The YouTube demo shows unless a person uploaded their own video."""
+
+        return bool(self.youtube_id) and not self.demo_is_own
+
+    @property
+    def youtube_embed_url(self) -> str | None:
+        return youtube.embed_url(self.youtube_id) if self.youtube_id else None
+
+    @property
+    def youtube_thumbnail_url(self) -> str | None:
+        return youtube.thumbnail_url(self.youtube_id) if self.youtube_id else None
+
+    @property
+    def youtube_watch_url(self) -> str | None:
+        return youtube.watch_url(self.youtube_id) if self.youtube_id else None
+
+    @property
+    def shows_video_file(self) -> bool:
+        return self.has_video and not self.has_youtube
 
     @property
     def demo_video_url(self) -> str | None:
@@ -276,14 +315,19 @@ class Exercise(models.Model):
     def has_photo_demo(self) -> bool:
         return (
             not self.has_video
+            and not self.has_youtube
             and self.demo_kind == DemoKind.PHOTOS
             and bool(self.demo_frame_start)
             and bool(self.demo_frame_end)
         )
 
     @property
+    def has_moving_demo(self) -> bool:
+        return self.has_video or self.has_youtube
+
+    @property
     def has_demo(self) -> bool:
-        return self.has_video or self.has_photo_demo
+        return self.has_video or self.has_youtube or self.has_photo_demo
 
     @property
     def demo_is_own(self) -> bool:
@@ -302,10 +346,18 @@ class Exercise(models.Model):
 
     @property
     def demo_credit_needed(self) -> bool:
+        if self.has_youtube:
+            return False
         return bool(self.demo_source) and self.demo_source != DemoSource.OWN
 
     @property
     def cover_url(self) -> str | None:
+        """Own cover, then the YouTube demo's frame, then reference photos."""
+
+        if self.cover and not self.cover_is_reference:
+            return self.cover.url
+        if self.youtube_id:
+            return self.youtube_thumbnail_url
         if self.cover:
             return self.cover.url
         if self.thumbnail:
@@ -316,6 +368,8 @@ class Exercise(models.Model):
     def cover_status(self) -> str:
         if self.cover and not self.cover_is_reference:
             return "own"
+        if self.youtube_id:
+            return "youtube"
         if self.cover and self.cover_is_reference:
             return "reference"
         return "missing"
