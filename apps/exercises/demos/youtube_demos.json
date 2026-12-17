@@ -1,0 +1,644 @@
+{
+  "arnold-press": {
+    "id": "jeJttN2EWCo",
+    "title": "How To Do The Arnold Press",
+    "channel": "PureGym",
+    "seconds": 24
+  },
+  "back-extension-on-bench": {
+    "id": "rINc2tYuEhE",
+    "title": "female back extensions side",
+    "channel": "MuscleWiki",
+    "seconds": 15
+  },
+  "barbell-back-squat": {
+    "id": "kRX2NfqM90g",
+    "title": "How To Do A Barbell Squat",
+    "channel": "PureGym",
+    "seconds": 57
+  },
+  "barbell-bench-press": {
+    "id": "CjHIKDQ4RQo",
+    "title": "How To Do A Barbell Bench Press Correctly",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "barbell-bent-over-row": {
+    "id": "10XXqWgndZE",
+    "title": "How to do a Bent Over Barbell Row",
+    "channel": "MuscleWiki",
+    "seconds": 11
+  },
+  "barbell-curl": {
+    "id": "N5x5M1x1Gd0",
+    "title": "How To Do A Barbell Bicep Curl",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "barbell-floor-press": {
+    "id": "T0Y3OBF1bNI",
+    "title": "How To Do A Dumbbell Floor Press",
+    "channel": "PureGym",
+    "seconds": 12
+  },
+  "barbell-front-squat": {
+    "id": "Q1Ypb8ZNzI4",
+    "title": "How To Do A Front Squat",
+    "channel": "PureGym",
+    "seconds": 14
+  },
+  "barbell-glute-bridge": {
+    "id": "DQv1IMQDbE4",
+    "title": "How To Do A Barbell Glute Bridge",
+    "channel": "PureGym",
+    "seconds": 22
+  },
+  "barbell-good-morning": {
+    "id": "nWyx81AfTos",
+    "title": "How To Do A Barbell Good Morning",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "barbell-hip-thrust": {
+    "id": "aweBS7K71l8",
+    "title": "How To Do A Barbell Hip Thrust",
+    "channel": "PureGym",
+    "seconds": 17
+  },
+  "barbell-reverse-lunge": {
+    "id": "xrPteyQLGAo",
+    "title": "How To Do A Reverse Lunge",
+    "channel": "PureGym",
+    "seconds": 15
+  },
+  "barbell-romanian-deadlift": {
+    "id": "bpwx1U2fgns",
+    "title": "female bb side rdl",
+    "channel": "MuscleWiki",
+    "seconds": 8
+  },
+  "barbell-shrug": {
+    "id": "larn3Asl6oM",
+    "title": "How To Do Barbell Shrugs",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "bench-dips": {
+    "id": "qLeMTzWS-TQ",
+    "title": "How to do Bench Dips",
+    "channel": "MuscleWiki",
+    "seconds": 11
+  },
+  "bent-over-dumbbell-row": {
+    "id": "6gvmcqr226U",
+    "title": "How To Do A Dumbbell Bent Over Row",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "bent-over-rear-delt-fly": {
+    "id": "qxkZRyAQOUo",
+    "title": "Rear Dumbbell Flyes",
+    "channel": "MuscleWiki",
+    "seconds": 10
+  },
+  "bicycle-crunch": {
+    "id": "wnuLak2onoA",
+    "title": "How To Do A Bicycle Crunch",
+    "channel": "PureGym",
+    "seconds": 21
+  },
+  "bird-dog": {
+    "id": "ZdAHe9_HeEw",
+    "title": "How to do a Bird Dog",
+    "channel": "NASM",
+    "seconds": 26
+  },
+  "bodyweight-squat": {
+    "id": "BKU3FCkS3-k",
+    "title": "How to do a Body Weight Squat",
+    "channel": "MuscleWiki",
+    "seconds": 13
+  },
+  "bulgarian-split-squat": {
+    "id": "uWpZlbgzUZY",
+    "title": "How to do a Bench Lunge",
+    "channel": "MuscleWiki",
+    "seconds": 37
+  },
+  "burpee": {
+    "id": "1yPltRIm59E",
+    "title": "How To Do Burpees",
+    "channel": "PureGym",
+    "seconds": 23
+  },
+  "chest-supported-dumbbell-row": {
+    "id": "Nx0TzjgsI-0",
+    "title": "How To Do An Incline Dumbbell Row",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "chin-up": {
+    "id": "LzFyJRr7-QU",
+    "title": "How to do a Chin-Up",
+    "channel": "MuscleWiki",
+    "seconds": 17
+  },
+  "close-grip-bench-press": {
+    "id": "DzA2xZhDGeo",
+    "title": "How To Do A Close Grip Barbell Bench Press",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "concentration-curl": {
+    "id": "llD6MImgqe8",
+    "title": "How To Do Concentration Curls",
+    "channel": "PureGym",
+    "seconds": 22
+  },
+  "conventional-deadlift": {
+    "id": "2ILuUg6bFBk",
+    "title": "How to do a Deadlift",
+    "channel": "MuscleWiki",
+    "seconds": 28
+  },
+  "crunch": {
+    "id": "NnVhqMQRvmM",
+    "title": "How To Do An Ab Crunch",
+    "channel": "PureGym",
+    "seconds": 21
+  },
+  "dead-hang": {
+    "id": "0Bx_Ap7-EwU",
+    "title": "Dead Hang",
+    "channel": "OPEX Fitness",
+    "seconds": 12
+  },
+  "decline-push-up": {
+    "id": "QBlYp-EwHlo",
+    "title": "How To Do A Decline Push Up",
+    "channel": "PureGym",
+    "seconds": 18
+  },
+  "dumbbell-bench-press": {
+    "id": "fRoZhQLpnGs",
+    "title": "How to do a Dumbbell Bench Press",
+    "channel": "MuscleWiki",
+    "seconds": 43
+  },
+  "dumbbell-biceps-curl": {
+    "id": "2TZqOG9zbMQ",
+    "title": "How to do a Dumbbell Curl",
+    "channel": "MuscleWiki",
+    "seconds": 18
+  },
+  "dumbbell-farmer-carry": {
+    "id": "8OtwXwrJizk",
+    "title": "How To Do A Farmer's Walk (Farmer's Carry)",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "dumbbell-fly": {
+    "id": "KIxb2_1ycmo",
+    "title": "How to do Dumbbell Flys",
+    "channel": "MuscleWiki",
+    "seconds": 21
+  },
+  "dumbbell-goblet-squat": {
+    "id": "HGpX9UrYpe4",
+    "title": "Goblet Squat #shorts",
+    "channel": "MuscleWiki",
+    "seconds": 19
+  },
+  "dumbbell-hip-thrust": {
+    "id": "ETnhBWeWK74",
+    "title": "How To Do A Dumbbell Hip Thrust",
+    "channel": "PureGym",
+    "seconds": 13
+  },
+  "dumbbell-pullover": {
+    "id": "_SMllwNTV3g",
+    "title": "DB Pullover #shorts",
+    "channel": "MuscleWiki",
+    "seconds": 25
+  },
+  "dumbbell-reverse-lunge": {
+    "id": "xrPteyQLGAo",
+    "title": "How To Reverse Lunge",
+    "channel": "PureGym",
+    "seconds": 15
+  },
+  "dumbbell-romanian-deadlift": {
+    "id": "zU-f6DMCdAI",
+    "title": "How To Do A Romanian Deadlift",
+    "channel": "PureGym",
+    "seconds": 22
+  },
+  "dumbbell-shrug": {
+    "id": "larn3Asl6oM",
+    "title": "How To Do Barbell Shrugs",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "dumbbell-step-up": {
+    "id": "DxUNi119Qzs",
+    "title": "How To Do A Dumbbell Step Up",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "dumbbell-thruster": {
+    "id": "pfm_Xh_jGgA",
+    "title": "Movement Demo - Thrusters",
+    "channel": "Rogue Fitness",
+    "seconds": 43
+  },
+  "dumbbell-walking-lunge": {
+    "id": "mAgbXQdd4LM",
+    "title": "How To Do Walking Lunges",
+    "channel": "PureGym",
+    "seconds": 15
+  },
+  "elliptical-intervals": {
+    "id": "yISC2qwdh9I",
+    "title": "How To Use The Cross Trainer",
+    "channel": "PureGym",
+    "seconds": 61
+  },
+  "elliptical-steady": {
+    "id": "yISC2qwdh9I",
+    "title": "How To Use The Cross Trainer",
+    "channel": "PureGym",
+    "seconds": 61
+  },
+  "ez-bar-curl": {
+    "id": "htvWPy1umbE",
+    "title": "Barbell Curl",
+    "channel": "MuscleWiki",
+    "seconds": 20
+  },
+  "ez-bar-reverse-curl": {
+    "id": "fRcQ5xXkKaY",
+    "title": "How to do Reverse Curls",
+    "channel": "MuscleWiki",
+    "seconds": 29
+  },
+  "ez-bar-skull-crusher": {
+    "id": "PmzD06M6juc",
+    "title": "male bb side skullcrusher",
+    "channel": "MuscleWiki",
+    "seconds": 10
+  },
+  "ez-bar-upright-row": {
+    "id": "Xpu0C50pD-U",
+    "title": "How To Do A Barbell Wide Grip Upright Row",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "front-raise": {
+    "id": "qKSCu5D5FbI",
+    "title": "How to do Front Raises",
+    "channel": "MuscleWiki",
+    "seconds": 32
+  },
+  "glute-bridge": {
+    "id": "tqp5XQPpTxY",
+    "title": "How To Do A Glute Bridge",
+    "channel": "PureGym",
+    "seconds": 21
+  },
+  "hammer-curl": {
+    "id": "lKK-ob3f8Qc",
+    "title": "How to do Hammer Curls",
+    "channel": "MuscleWiki",
+    "seconds": 19
+  },
+  "hanging-knee-raise": {
+    "id": "O7iDA3ory-w",
+    "title": "How To Do Hanging Knee Raises",
+    "channel": "PureGym",
+    "seconds": 12
+  },
+  "hanging-leg-raise": {
+    "id": "Yrtvs-nEnk0",
+    "title": "How To Do Hanging Leg Raises",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "hollow-hold": {
+    "id": "0yPin8hSc8o",
+    "title": "Hollow Body Hold",
+    "channel": "FIT.nl",
+    "seconds": 18
+  },
+  "incline-dumbbell-curl": {
+    "id": "XVQBeug_9LU",
+    "title": "How To Do Incline Bicep Curls",
+    "channel": "PureGym",
+    "seconds": 10
+  },
+  "incline-dumbbell-press": {
+    "id": "1ChxmaTBQM0",
+    "title": "How to: Incline Dumbbell Press",
+    "channel": "MuscleWiki",
+    "seconds": 15
+  },
+  "incline-push-up": {
+    "id": "GexnJbURDq4",
+    "title": "bodyweight male upper body elevated pushup side",
+    "channel": "MuscleWiki",
+    "seconds": 7
+  },
+  "jump-squat": {
+    "id": "BRfxI2Es2lE",
+    "title": "How To Jump Squat",
+    "channel": "PureGym",
+    "seconds": 14
+  },
+  "kettlebell-clean-and-press": {
+    "id": "bNwMVXuF8C0",
+    "title": "Movement Demo - Kettlebell Clean and Push Press/Jerk",
+    "channel": "Rogue Fitness",
+    "seconds": 63
+  },
+  "kettlebell-deadlift": {
+    "id": "apMMa7rbokY",
+    "title": "kettlebell female deadlift side",
+    "channel": "MuscleWiki",
+    "seconds": 6
+  },
+  "kettlebell-goblet-squat": {
+    "id": "zBV3ceGyAxw",
+    "title": "How To Do A Goblet squat",
+    "channel": "PureGym",
+    "seconds": 22
+  },
+  "kettlebell-halo": {
+    "id": "wJcmanVh5EE",
+    "title": "Kettlebell Halo",
+    "channel": "Onnit Academy",
+    "seconds": 22
+  },
+  "kettlebell-row": {
+    "id": "ZRSGpBUVcNw",
+    "title": "How To Do Single Arm Dumbbell Rows",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "kettlebell-russian-twist": {
+    "id": "99T1EfpMwPA",
+    "title": "How To Do A Russian Twist",
+    "channel": "PureGym",
+    "seconds": 20
+  },
+  "kettlebell-snatch": {
+    "id": "6l2Iu26oWW8",
+    "title": "Movement Demo - One Arm Kettlebell Snatch",
+    "channel": "Rogue Fitness",
+    "seconds": 54
+  },
+  "kettlebell-suitcase-carry": {
+    "id": "8OtwXwrJizk",
+    "title": "How To Do A Farmer's Walk",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "kettlebell-swing": {
+    "id": "1FjAoO5McVI",
+    "title": "How To Do A Kettlebell Swing (Two Handed)",
+    "channel": "PureGym",
+    "seconds": 19
+  },
+  "lat-pulldown-neutral": {
+    "id": "JGeRYIZdojU",
+    "title": "How To Do A Lat Pulldown",
+    "channel": "PureGym",
+    "seconds": 14
+  },
+  "lat-pulldown-wide": {
+    "id": "JGeRYIZdojU",
+    "title": "How To Do A Lat Pulldown",
+    "channel": "PureGym",
+    "seconds": 14
+  },
+  "lateral-raise": {
+    "id": "z-kOn7flIZg",
+    "title": "How To Do Lateral Raises",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "leg-curl": {
+    "id": "SbSNUXPRkc8",
+    "title": "How To Do A Lying Leg Curl",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "leg-extension": {
+    "id": "4ZDm5EbiFI8",
+    "title": "How To Do A Leg Extension",
+    "channel": "PureGym",
+    "seconds": 14
+  },
+  "leg-press": {
+    "id": "q4W4_VJbKW0",
+    "title": "How To Do A 45 Degree Leg Press",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "leg-press-calf-raise": {
+    "id": "dhRz1Ns60Zg",
+    "title": "How To Do Calf Raises On The Leg Press",
+    "channel": "PureGym",
+    "seconds": 14
+  },
+  "light-barbell-complex": {
+    "id": "KCe8l86-alA",
+    "title": "How To Clean And Press",
+    "channel": "PureGym",
+    "seconds": 63
+  },
+  "lying-dumbbell-triceps-extension": {
+    "id": "5YppBHp73xA",
+    "title": "female dumbbell side skullcrusher",
+    "channel": "MuscleWiki",
+    "seconds": 11
+  },
+  "machine-chest-press": {
+    "id": "CIykDiF4sfg",
+    "title": "How To Do A Seated Chest Press",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "machine-preacher-curl": {
+    "id": "Zbs3ko8ycyg",
+    "title": "How To Do Preacher Curls",
+    "channel": "PureGym",
+    "seconds": 19
+  },
+  "mountain-climber": {
+    "id": "kLh-uczlPLg",
+    "title": "How To Do Mountain Climbers",
+    "channel": "PureGym",
+    "seconds": 17
+  },
+  "narrow-stance-leg-press": {
+    "id": "q4W4_VJbKW0",
+    "title": "How To Do A 45 Degree Leg Press",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "negative-pull-up": {
+    "id": "jBSMDqs7OzM",
+    "title": "How To Do Negative Pull Ups",
+    "channel": "PureGym",
+    "seconds": 13
+  },
+  "one-arm-dumbbell-row": {
+    "id": "ZRSGpBUVcNw",
+    "title": "How To Do Single Arm Dumbbell Rows",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "overhead-dumbbell-triceps-extension": {
+    "id": "wpS_LIrD3Ic",
+    "title": "How to do Seated Triceps Extensions",
+    "channel": "MuscleWiki",
+    "seconds": 27
+  },
+  "plank": {
+    "id": "MsrwrR8vrxU",
+    "title": "female plank front",
+    "channel": "MuscleWiki",
+    "seconds": 13
+  },
+  "plate-russian-twist": {
+    "id": "99T1EfpMwPA",
+    "title": "How To Do A Russian Twist",
+    "channel": "PureGym",
+    "seconds": 20
+  },
+  "pull-up": {
+    "id": "PHdHnZcbsB8",
+    "title": "How To Do Pull Ups",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "push-press": {
+    "id": "HKx22sWywxc",
+    "title": "How To Do A Barbell Push Press",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "push-up": {
+    "id": "jsOKGX33Mqo",
+    "title": "bodyweight male pushup side",
+    "channel": "MuscleWiki",
+    "seconds": 7
+  },
+  "scapular-pull-up": {
+    "id": "jpH-osBQkOg",
+    "title": "Scapular Pull-Up Exercise",
+    "channel": "FIT.nl",
+    "seconds": 14
+  },
+  "seated-dumbbell-shoulder-press": {
+    "id": "TsduLWuhlFM",
+    "title": "How To Do A Seated Shoulder Press",
+    "channel": "PureGym",
+    "seconds": 11
+  },
+  "seated-low-row": {
+    "id": "lJoozxC0Rns",
+    "title": "How To Do A Seated Cable Row",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "side-plank": {
+    "id": "Oe9Tp9SvTCE",
+    "title": "How To Do A Side Plank",
+    "channel": "PureGym",
+    "seconds": 18
+  },
+  "single-leg-glute-bridge": {
+    "id": "sVfp4LN9niA",
+    "title": "How To Do A Single Leg Glute Bridge",
+    "channel": "PureGym",
+    "seconds": 20
+  },
+  "standing-dumbbell-shoulder-press": {
+    "id": "GLrn1vVHz24",
+    "title": "How To Do A Shoulder Press",
+    "channel": "PureGym",
+    "seconds": 26
+  },
+  "standing-overhead-press": {
+    "id": "Y0Bxr57uPbk",
+    "title": "How To Do A Barbell Shoulder Press",
+    "channel": "PureGym",
+    "seconds": 16
+  },
+  "stationary-bike-intervals": {
+    "id": "NwwDBARCGgo",
+    "title": "How To Use The Stationary Bike",
+    "channel": "PureGym",
+    "seconds": 61
+  },
+  "stationary-bike-steady": {
+    "id": "NwwDBARCGgo",
+    "title": "How To Use The Stationary Bike",
+    "channel": "PureGym",
+    "seconds": 61
+  },
+  "sumo-deadlift": {
+    "id": "c5DUeEAJEtE",
+    "title": "female bb side sumodl",
+    "channel": "MuscleWiki",
+    "seconds": 8
+  },
+  "toes-to-bar": {
+    "id": "UmWDstJQz9Y",
+    "title": "How To Do Toes To Bar Exercise",
+    "channel": "PureGym",
+    "seconds": 7
+  },
+  "treadmill-incline-walk": {
+    "id": "HxsFneJFM2c",
+    "title": "How To Use The Treadmill",
+    "channel": "PureGym",
+    "seconds": 62
+  },
+  "treadmill-intervals": {
+    "id": "9TojYt4w4Io",
+    "title": "Treadmill Intervals",
+    "channel": "PureGym",
+    "seconds": 51
+  },
+  "treadmill-run": {
+    "id": "HxsFneJFM2c",
+    "title": "How To Use The Treadmill",
+    "channel": "PureGym",
+    "seconds": 62
+  },
+  "treadmill-walk": {
+    "id": "HxsFneJFM2c",
+    "title": "How To Use The Treadmill",
+    "channel": "PureGym",
+    "seconds": 62
+  },
+  "triceps-kickback": {
+    "id": "JPmbMOu4IYw",
+    "title": "How To Do A Tricep Kickback",
+    "channel": "PureGym",
+    "seconds": 19
+  },
+  "turkish-get-up": {
+    "id": "sgd8n917Zv0",
+    "title": "How to do a Turkish get-up",
+    "channel": "Furthermore from Equinox",
+    "seconds": 28
+  },
+  "wide-stance-leg-press": {
+    "id": "q4W4_VJbKW0",
+    "title": "How To Do A 45 Degree Leg Press",
+    "channel": "PureGym",
+    "seconds": 11
+  }
+}

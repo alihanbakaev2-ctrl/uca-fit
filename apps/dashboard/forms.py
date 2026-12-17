@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 from django import forms
 from django.utils.translation import gettext_lazy as _
@@ -26,6 +27,10 @@ FLOOR_TYPES = (
 )
 
 INPUT = {"class": "input"}
+YOUTUBE_LINK_RE = re.compile(
+    r"(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:watch\?(?:.*&)?v=|embed/|shorts/|live/))"
+    r"([A-Za-z0-9_-]{11})"
+)
 
 
 class GymSettingsForm(forms.ModelForm):
@@ -120,6 +125,16 @@ class PlateInventoryForm(forms.ModelForm):
 
 
 class ManagerExerciseForm(ExerciseForm):
+    youtube_id = forms.CharField(
+        label=_("YouTube demo"),
+        required=False,
+        max_length=300,
+        help_text=_(
+            "Video ID or link. Plays muted on a loop. An uploaded video wins. "
+            "Leave empty for none."
+        ),
+        widget=forms.TextInput(attrs={**INPUT, "autocomplete": "off"}),
+    )
     clear_cover = forms.BooleanField(
         label=_("Remove cover"),
         required=False,
@@ -129,6 +144,7 @@ class ManagerExerciseForm(ExerciseForm):
         fields = [
             *ExerciseForm.Meta.fields,
             "cover",
+            "youtube_id",
             "manager_note",
             "is_active",
         ]
@@ -148,8 +164,17 @@ class ManagerExerciseForm(ExerciseForm):
             )
             self.fields["tips_text"].initial = "\n".join(text_items(self.instance.tips))
 
+    def clean_youtube_id(self) -> str:
+        """Accept a bare ID or any youtube.com / youtu.be link."""
+
+        value = (self.cleaned_data.get("youtube_id") or "").strip()
+        match = YOUTUBE_LINK_RE.search(value)
+        return match.group(1) if match else value
+
     def save(self, commit: bool = True):
         exercise = super().save(commit=False)
+        if "youtube_id" in self.changed_data:
+            exercise.youtube_channel = ""
         if self.cleaned_data.get("clear_cover") and exercise.cover:
             exercise.cover.delete(save=False)
             exercise.cover = ""

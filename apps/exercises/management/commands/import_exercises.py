@@ -10,6 +10,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from exercises.demos.youtube import apply_mapping
 from exercises.models import Exercise, ExerciseStatus
 from gym.models import GymEquipment
 
@@ -36,12 +37,13 @@ def import_exercise_csv(path: Path) -> int:
     if not rows:
         raise CommandError(f"{path} has no exercise rows.")
     equipment = {item.name: item for item in GymEquipment.objects.all()}
+    new_slugs: list[str] = []
     with transaction.atomic():
         for row in rows:
             slug = (row.get("slug") or "").strip()
             if not slug:
                 raise CommandError("Every exercise row needs a slug.")
-            exercise, _created = Exercise.objects.update_or_create(
+            exercise, created = Exercise.objects.update_or_create(
                 slug=slug,
                 defaults={
                     "name": row["name"].strip(),
@@ -75,6 +77,10 @@ def import_exercise_csv(path: Path) -> int:
                     f"{slug} names equipment that is not on the floor: {joined}."
                 )
             exercise.equipment.set([equipment[name] for name in names])
+            if created:
+                new_slugs.append(slug)
+        # New rows get their YouTube demo; existing ones keep any manager edit.
+        apply_mapping(Exercise.objects.filter(slug__in=new_slugs))
     return len(rows)
 
 
