@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.db import transaction
@@ -18,6 +19,9 @@ from .services import sync_after_set_change
 
 _WEIGHT = Decimal("0.01")
 
+# An open session with nothing logged after this long was abandoned.
+ABANDONED_AFTER = timedelta(hours=12)
+
 
 def open_session(user) -> WorkoutSession | None:
     """Return the in-progress session only. Finished workouts are never resumed."""
@@ -30,11 +34,30 @@ def open_session(user) -> WorkoutSession | None:
     )
 
 
+def clear_abandoned_session(user) -> bool:
+    """Delete an old open session that never had a set completed.
+
+    Planned sets are created up front, so a workout started by mistake and
+    never touched would otherwise block every new start indefinitely.
+    """
+
+    current = open_session(user)
+    if current is None:
+        return False
+    if timezone.now() - current.started_at < ABANDONED_AFTER:
+        return False
+    if current.sets.filter(completed_at__isnull=False).exists():
+        return False
+    current.delete()
+    return True
+
+
 def start_session(
     user, *, template: WorkoutTemplate | None = None, repeat: bool = False
 ):
     """Return `(session, created)`. An open session is reused."""
 
+    clear_abandoned_session(user)
     current = open_session(user)
     if current is not None:
         return current, False
