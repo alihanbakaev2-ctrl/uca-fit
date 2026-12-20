@@ -24,8 +24,12 @@ _DURATION = {
 
 
 def mine_templates(user) -> QuerySet[WorkoutTemplate]:
-    return WorkoutTemplate.objects.filter(owner=user).annotate(
-        exercise_count=Count("template_exercises")
+    """The member's own templates. One with no exercises is never listed."""
+
+    return (
+        WorkoutTemplate.objects.filter(owner=user)
+        .annotate(exercise_count=Count("template_exercises"))
+        .filter(exercise_count__gt=0)
     )
 
 
