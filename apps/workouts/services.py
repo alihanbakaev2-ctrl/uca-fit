@@ -5,9 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from core.choices import ExperienceLevel, Goal
 
@@ -95,6 +97,104 @@ def _rank(
     if session_length_min >= 60 and program.days_per_week >= 4:
         score += 1
     return (score, -day_gap, -program.pk)
+
+
+@dataclass(frozen=True)
+class PlannedExercise:
+    """One row to write into a template."""
+
+    exercise_id: int
+    target_sets: int = 3
+    target_reps: int = 8
+    rest_seconds: int = 90
+    superset_group: int | None = None
+    notes: str = ""
+
+
+def _require_exercises(rows) -> None:
+    """A member's template is never saved without exercises."""
+
+    if not rows:
+        raise ValidationError(
+            _("A workout template needs at least one exercise."),
+            code="empty_template",
+        )
+
+
+def _write_rows(template: WorkoutTemplate, rows: list[PlannedExercise]) -> None:
+    TemplateExercise.objects.bulk_create(
+        [
+            TemplateExercise(
+                template=template,
+                exercise_id=row.exercise_id,
+                position=position,
+                target_sets=row.target_sets,
+                target_reps=row.target_reps,
+                rest_seconds=row.rest_seconds,
+                superset_group=row.superset_group,
+                notes=row.notes,
+            )
+            for position, row in enumerate(rows, start=1)
+        ]
+    )
+
+
+def create_template(
+    *,
+    owner,
+    name: str,
+    rows: list[PlannedExercise],
+    description: str = "",
+    level: str = ExperienceLevel.BEGINNER,
+    goal: str = Goal.GENERAL,
+    est_duration_min: int = 45,
+) -> WorkoutTemplate:
+    """Create one template with its exercises. Refuse an empty one."""
+
+    _require_exercises(rows)
+    with transaction.atomic():
+        template = WorkoutTemplate.objects.create(
+            owner=owner,
+            name=name[:160],
+            description=description,
+            level=level,
+            goal=goal,
+            est_duration_min=est_duration_min,
+        )
+        _write_rows(template, rows)
+    return template
+
+
+def replace_template_exercises(
+    template: WorkoutTemplate,
+    rows: list[PlannedExercise],
+    *,
+    est_duration_min: int | None = None,
+) -> WorkoutTemplate:
+    """Make the template's exercises match `rows`, in order. Refuse an empty list."""
+
+    _require_exercises(rows)
+    with transaction.atomic():
+        template.template_exercises.all().delete()
+        _write_rows(template, rows)
+        if est_duration_min is not None:
+            template.est_duration_min = est_duration_min
+            template.save(update_fields=["est_duration_min"])
+    return template
+
+
+def remove_template_exercise(row: TemplateExercise) -> None:
+    """Delete one row, but never the last row of a member's template."""
+
+    template = row.template
+    if template.owner_id is not None:
+        remaining = template.template_exercises.exclude(pk=row.pk).exists()
+        _require_exercises([True] if remaining else [])
+    row.delete()
+    set_exercise_order(
+        template,
+        list(template.template_exercises.values_list("pk", flat=True)),
+    )
 
 
 def clone_template(

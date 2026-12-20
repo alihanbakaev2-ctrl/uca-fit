@@ -12,7 +12,12 @@ from django.utils.translation import gettext as _
 from core.choices import ExperienceLevel, Goal
 from exercises.models import Exercise
 from gym.loading import gym_catalog, profile_for, resolve_load
-from workouts.models import TemplateExercise, WorkoutTemplate
+from workouts.models import WorkoutTemplate
+from workouts.services import (
+    PlannedExercise,
+    create_template,
+    replace_template_exercises,
+)
 
 from .models import SessionSet, WorkoutSession
 from .services import sync_after_set_change
@@ -53,9 +58,17 @@ def clear_abandoned_session(user) -> bool:
 
 
 def start_session(
-    user, *, template: WorkoutTemplate | None = None, repeat: bool = False
+    user,
+    *,
+    template: WorkoutTemplate | None = None,
+    repeat: bool = False,
+    name: str = "",
 ):
-    """Return `(session, created)`. An open session is reused."""
+    """Return `(session, created)`. An open session is reused.
+
+    Starting never creates a WorkoutTemplate: a session from a template links
+    to it, and a quick workout has no template.
+    """
 
     clear_abandoned_session(user)
     current = open_session(user)
@@ -66,7 +79,9 @@ def start_session(
     elif template is not None:
         session = _start_from_template(user, template)
     else:
-        session = WorkoutSession.objects.create(user=user, name=_("Workout"))
+        session = WorkoutSession.objects.create(
+            user=user, name=(name.strip() or _("Workout"))[:160]
+        )
     return session, True
 
 
@@ -291,12 +306,32 @@ def finish_session(
     notes: str = "",
     save_template: bool = False,
 ) -> WorkoutTemplate | None:
-    session.notes = notes
-    session.ended_at = timezone.now()
-    session.save(update_fields=["notes", "ended_at"])
-    if not save_template:
-        return None
-    return _template_from_session(session)
+    """Close the session and keep its template in step with what was done.
+
+    - Nothing logged: no template is created or changed.
+    - Started from the member's own template: that template is updated to
+      match the session. No second template is created.
+    - No template (or someone else's) and "save as template": one new template.
+
+    Returns the saved template when the member asked to save one, else None.
+    """
+
+    with transaction.atomic():
+        session.notes = notes
+        session.ended_at = timezone.now()
+        session.save(update_fields=["notes", "ended_at"])
+        rows = _done_rows(session)
+        if not rows:
+            return None
+        template = session.template if session.template_id else None
+        if template is not None and template.owner_id == session.user_id:
+            replace_template_exercises(
+                template, rows, est_duration_min=_session_minutes(session)
+            )
+            return template if save_template else None
+        if not save_template:
+            return None
+        return _template_from_session(session, rows)
 
 
 def summary(session: WorkoutSession) -> dict:
@@ -434,49 +469,69 @@ def _template_target_reps(session: WorkoutSession, exercise_id: int) -> int:
     return 8
 
 
-def _template_from_session(session: WorkoutSession) -> WorkoutTemplate:
-    minutes = 45
-    if session.duration is not None:
-        minutes = min(240, max(5, int(session.duration.total_seconds() // 60) or 5))
-    template = WorkoutTemplate.objects.create(
-        owner=session.user,
-        name=session.name,
-        description=session.notes,
-        est_duration_min=minutes,
-        level=(
-            session.template.level if session.template_id else ExperienceLevel.BEGINNER
-        ),
-        goal=session.template.goal if session.template_id else Goal.GENERAL,
+def _session_minutes(session: WorkoutSession) -> int:
+    if session.duration is None:
+        return 45
+    return min(240, max(5, int(session.duration.total_seconds() // 60) or 5))
+
+
+def _done_rows(session: WorkoutSession) -> list[PlannedExercise]:
+    """Exercises with at least one completed set, in logger order."""
+
+    completed = list(
+        session.sets.filter(completed_at__isnull=False).order_by("set_number", "id")
     )
-    position = 1
-    order = list(session.exercise_order or [])
-    seen = set(session.sets.values_list("exercise_id", flat=True))
-    for exercise_id in seen:
+    by_exercise: dict[int, list[SessionSet]] = {}
+    for row in completed:
+        by_exercise.setdefault(row.exercise_id, []).append(row)
+    order = [
+        int(item) for item in (session.exercise_order or []) if int(item) in by_exercise
+    ]
+    for exercise_id in by_exercise:
         if exercise_id not in order:
             order.append(exercise_id)
-    for exercise_id in order:
-        rows = list(
-            session.sets.filter(exercise_id=exercise_id, is_warmup=False).order_by(
-                "set_number"
+    planned = {}
+    if session.template_id:
+        planned = {
+            row.exercise_id: row for row in session.template.template_exercises.all()
+        }
+    rows = []
+    for exercise_id in dict.fromkeys(order):
+        done = by_exercise[exercise_id]
+        working = [row for row in done if not row.is_warmup] or done
+        previous = planned.get(exercise_id)
+        rows.append(
+            PlannedExercise(
+                exercise_id=exercise_id,
+                target_sets=min(20, max(1, len(working))),
+                target_reps=min(500, max(1, working[-1].reps)),
+                rest_seconds=previous.rest_seconds if previous else 90,
+                superset_group=previous.superset_group if previous else None,
+                notes=previous.notes if previous else "",
             )
         )
-        if not rows:
-            rows = list(
-                session.sets.filter(exercise_id=exercise_id).order_by("set_number")
-            )
-        if not rows:
-            continue
-        rest = _rest_seconds(session, exercise_id)
-        TemplateExercise.objects.create(
-            template=template,
-            exercise_id=exercise_id,
-            position=position,
-            target_sets=len(rows),
-            target_reps=rows[-1].reps,
-            rest_seconds=rest,
-        )
-        position += 1
-    return template
+    return rows
+
+
+def _template_from_session(
+    session: WorkoutSession, rows: list[PlannedExercise] | None = None
+) -> WorkoutTemplate | None:
+    """Create one template from the done exercises. None if nothing was done."""
+
+    if rows is None:
+        rows = _done_rows(session)
+    if not rows:
+        return None
+    source = session.template if session.template_id else None
+    return create_template(
+        owner=session.user,
+        name=session.name,
+        rows=rows,
+        description=session.notes,
+        est_duration_min=_session_minutes(session),
+        level=source.level if source else ExperienceLevel.BEGINNER,
+        goal=source.goal if source else Goal.GENERAL,
+    )
 
 
 def _remember_exercise(session: WorkoutSession, exercise_id: int) -> None:

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
 from django.db.models import ProtectedError
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views import View
 from django.views.generic import CreateView, TemplateView
@@ -38,6 +38,7 @@ from .services import (
     clone_template,
     copied_name,
     get_todays_workout,
+    remove_template_exercise,
     set_exercise_order,
     start_program,
 )
@@ -200,13 +201,16 @@ class TemplateCreateView(LoginRequiredMixin, NavMixin, CreateView):
     nav_item = "workouts"
 
     def form_valid(self, form):
-        form.instance.owner = self.request.user
-        form.instance.is_public = False
-        messages.success(self.request, _("Workout created."))
-        return super().form_valid(form)
-
-    def get_success_url(self) -> str:
-        return reverse("workouts:edit", kwargs={"pk": self.object.pk})
+        # Starting a workout never creates a template. The member logs a quick
+        # workout under this name and can choose "Save as template" at the end.
+        _session, created = start_session(
+            self.request.user, name=form.cleaned_data["name"]
+        )
+        if created:
+            messages.success(self.request, _("Workout started."))
+        else:
+            messages.info(self.request, _("Finish your current workout first."))
+        return redirect("workouts:active")
 
 
 class TemplatePreviewView(LoginRequiredMixin, NavMixin, TemplateView):
@@ -410,11 +414,11 @@ class TemplateExerciseDeleteView(LoginRequiredMixin, View):
             pk=pk,
         )
         workout = _owned(request.user, row.template_id)
-        row.delete()
-        set_exercise_order(
-            workout,
-            list(workout.template_exercises.values_list("pk", flat=True)),
-        )
+        try:
+            remove_template_exercise(row)
+        except ValidationError:
+            # The last exercise stays: a saved workout is never empty.
+            pass
         return _exercise_list(request, workout)
 
 
