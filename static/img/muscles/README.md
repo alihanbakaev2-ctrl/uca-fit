@@ -1,6 +1,10 @@
 # Muscle-group emblems
 
-Tall anatomy emblems (46×106) used by the exercise library tiles and group headers.
+Anime hero covers (viewBox 200×320) used by the exercise library tiles and group headers.
+Each one lights up its muscle group in orange.
+
+These files are generated. Edit `scripts/build_muscle_covers.py` and run
+`python scripts/build_muscle_covers.py` from the repository root to rebuild them.
 
 ## Filenames
 
