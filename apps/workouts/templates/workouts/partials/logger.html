@@ -124,17 +124,19 @@
                 </template>
                 <p class="sys-link" x-show="set.notice" x-text="set.notice"></p>
               </div>
-              <div class="grid items-center gap-2" :class="exercise.loading && exercise.loading.mode === 'cardio' ? 'grid-cols-[1fr_3.5rem]' : 'grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_4.5rem_3.5rem]'">
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2" x-show="!exercise.loading || exercise.loading.mode !== 'cardio'">
                 <div class="logger-stepper" x-show="!exercise.loading || (exercise.loading.mode !== 'cardio' && !exercise.loading.options)">
                   <button type="button" @click="$store.workout.stepWeight(exercise, set, -1)" aria-label="{% trans 'Decrease weight' %}">−</button>
                   <input class="logger-input border-0" inputmode="decimal" x-model="set.weight" @change="$store.workout.onEdit(exercise, set)" :aria-label="exercise.loading && exercise.loading.mode === 'dumbbell' ? '{% trans 'Per dumbbell' %}' : '{% trans 'kg' %}'">
                   <button type="button" @click="$store.workout.stepWeight(exercise, set, 1)" aria-label="{% trans 'Increase weight' %}">+</button>
                 </div>
-                <div class="logger-stepper" x-show="!exercise.loading || exercise.loading.mode !== 'cardio'">
+                <div class="logger-stepper" :class="exercise.loading && exercise.loading.options ? 'sm:col-span-2' : ''" x-show="!exercise.loading || exercise.loading.mode !== 'cardio'">
                   <button type="button" @click="$store.workout.stepReps(exercise, set, -1)" aria-label="{% trans 'Decrease reps' %}">−</button>
                   <input class="logger-input border-0" inputmode="numeric" x-model="set.reps" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'Reps' %}">
                   <button type="button" @click="$store.workout.stepReps(exercise, set, 1)" aria-label="{% trans 'Increase reps' %}">+</button>
                 </div>
+              </div>
+              <div class="grid grid-cols-[minmax(0,1fr)_3.5rem] items-center gap-2">
                 <input class="logger-input" inputmode="decimal" placeholder="{% trans 'RPE' %}" x-model="set.rpe" @change="$store.workout.onEdit(exercise, set)" aria-label="{% trans 'RPE' %}">
                 <button
                   type="button"
