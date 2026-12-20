@@ -23,8 +23,8 @@ OUT_DIR = Path(__file__).resolve().parent.parent / "static" / "img" / "muscles"
 W, H = 200, 320
 CX = 100
 
-SKIN = "#e7d3c2"
-SKIN_SHADE = "#a593ad"
+SKIN = "#eed6b0"
+SKIN_SHADE = "#9a85a8"
 SKIN_DEEP = "#7a6888"
 LINE = "#5d4d6e"
 PANTS = "#141a2e"
@@ -68,9 +68,9 @@ def hl(d: str) -> str:
 DEFS = f"""
 <defs>
   <radialGradient id="aura" cx="50%" cy="45%" r="55%">
-    <stop offset="0" stop-color="#3fa9ff" stop-opacity="0.38"/>
-    <stop offset="0.55" stop-color="#1d4fa8" stop-opacity="0.16"/>
-    <stop offset="1" stop-color="#0a1a3a" stop-opacity="0"/>
+    <stop offset="0" stop-color="#6f7bff" stop-opacity="0.45"/>
+    <stop offset="0.5" stop-color="#4a2fb0" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#140a3a" stop-opacity="0"/>
   </radialGradient>
   <linearGradient id="{HIGHLIGHT_ID}" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#ffb347"/>
@@ -85,6 +85,11 @@ DEFS = f"""
   <linearGradient id="hairGrad" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="{HAIR_LIGHT}"/>
     <stop offset="0.6" stop-color="{HAIR}"/>
+  </linearGradient>
+  <linearGradient id="faceShadow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#140c26" stop-opacity="0.95"/>
+    <stop offset="0.8" stop-color="#2a1a48" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#2a1a48" stop-opacity="0"/>
   </linearGradient>
   <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
     <feGaussianBlur stdDeviation="2.2" result="b"/>
@@ -148,6 +153,12 @@ BACKDROP = (
     + lightning(7, 178, 30, 162, 140)
     + lightning(11, 12, 170, 30, 262, 7, 6, 1)
     + lightning(19, 190, 186, 172, 280, 7, 6, 1)
+    + lightning(31, 60, 4, 50, 70, 6, 5, 1)
+    + lightning(37, 140, 2, 152, 64, 6, 5, 1)
+    + lightning(41, 44, 236, 56, 312, 6, 5, 1)
+    + lightning(43, 156, 240, 146, 314, 6, 5, 1)
+    + lightning(47, 6, 64, 18, 150, 7, 5, 1)
+    + lightning(53, 196, 84, 184, 176, 7, 5, 1)
     + '<g fill="#bfe9ff" opacity="0.75">'
     '<circle cx="34" cy="150" r="0.9"/><circle cx="168" cy="160" r="0.9"/>'
     '<circle cx="22" cy="104" r="0.7"/><circle cx="180" cy="118" r="0.7"/>'
@@ -160,7 +171,9 @@ BACKDROP = (
 # Lightning crackling around the clenched fists.
 FIST_BOLTS = (
     lightning(23, 36, 182, 26, 222, 5, 4, 1)
-    + lightning(29, 164, 182, 174, 222, 5, 4, 1)
+    + lightning(29, 176, 96, 192, 70, 5, 4, 1)
+    + lightning(59, 184, 112, 198, 132, 4, 3, 0)
+    + lightning(61, 162, 98, 150, 76, 4, 3, 0)
 )
 
 
@@ -207,6 +220,37 @@ HL_CALF = "M72,250 C69,262 70,276 75,290 L91,290 C94,278 95,264 94,250 Z"
 
 RIM_LIGHT = 'opacity="0.75" filter="url(#rim)"'
 
+# The hero's other arm is bent, fist clenched at shoulder height (front view).
+# These are absolute coordinates on the viewer's right.
+R_UPPER_ARM = "M157,102 C164,113 166,130 163,146 L146,151 C141,139 138,122 138,106 Z"
+R_FOREARM = "M146,151 C152,139 159,127 163,116 L179,119 C178,132 171,144 163,146 C160,152 151,155 146,151 Z"
+R_FIST = "M163,118 C159,111 160,101 166,98 C173,95 181,98 182,106 C183,114 180,120 172,121 Z"
+HL_R_BICEPS = "M141,110 C140,124 142,138 148,147 L157,145 C161,134 161,120 157,110 Z"
+HL_R_FOREARM = "M149,149 C154,139 160,128 164,120 L177,122 C176,132 170,141 162,145 Z"
+
+
+def raised_arm() -> str:
+    return (
+        p(R_UPPER_ARM, SKIN)
+        + p(R_FOREARM, SKIN)
+        + p(R_FIST, SKIN)
+        + p("M157,102 C164,113 166,130 163,146 L159,146 C161,132 160,116 154,106 Z", SKIN_SHADE)
+        + p("M179,119 C178,132 171,144 163,146 L165,141 C170,135 173,128 174,120 Z", SKIN_SHADE)
+        + p("M138,106 C138,122 141,139 146,151 L149,148 C145,136 143,122 143,110 Z", SKIN_SHADE, 'opacity="0.6"')
+        + p("M166,119 C172,121 178,120 182,112 C182,117 179,121 172,122 Z", SKIN_SHADE)
+    )
+
+
+def raised_arm_lines() -> str:
+    return (
+        s("M143,112 C143,126 145,138 149,146", LINE, 0.6)
+        + s("M152,146 C156,138 161,130 165,121", LINE, 0.6)
+        + s("M155,134 C158,128 160,124 161,120", "#8a76a0", 0.5)  # vein
+        + s("M164,104 C168,102 175,102 180,104 M163,110 C168,109 175,109 181,111", LINE, 0.6)
+        + s("M163,146 C166,130 165,114 157,102", "#8fdcff", 1.2, RIM_LIGHT)
+        + s("M179,119 C178,132 171,144 163,146", "#8fdcff", 1.0, RIM_LIGHT)
+    )
+
 
 def arms() -> str:
     return (
@@ -223,8 +267,7 @@ def arms() -> str:
 
 def front_body(highlights: list[str]) -> str:
     left = (
-        arms()
-        + p(TORSO, SKIN)
+        p(TORSO, SKIN)
         # trap and collarbone shadow
         + p("M92,67 C86,74 76,78 64,80 C74,81 84,80 92,77 Z", SKIN_SHADE)
         # under-pec crescent
@@ -235,6 +278,10 @@ def front_body(highlights: list[str]) -> str:
         + p("M84,124 C90,127 95,127 100.6,126 L100.6,128 C95,129 89,129 84,127 Z", SKIN_SHADE)
         + p("M83,134 C90,137 95,137 100.6,136 L100.6,138 C95,139 89,139 83,137 Z", SKIN_SHADE)
         + p("M84,144 C90,147 95,147 100.6,146 L100.6,148 C95,149 89,149 85,147 Z", SKIN_SHADE)
+        # extra definition: upper-pec shadow, ab separations, iliac "V" line
+        + p("M70,84 C80,82 90,83 100.6,86 L100.6,90 C92,87 82,86 72,88 Z", SKIN_SHADE, 'opacity="0.55"')
+        + p("M97,118 L100.6,118 L100.6,154 L98,154 Z", SKIN_SHADE)
+        + p("M80,146 C84,150 90,156 96,160 L92,160 C87,156 82,151 79,148 Z", SKIN_SHADE)
         + p(DELTOID, SKIN)
         + p("M41,106 C43,112 48,113 52,110 C53,103 55,97 59,92 C50,96 44,100 41,106 Z", SKIN_SHADE)
     )
@@ -247,23 +294,31 @@ def front_body(highlights: list[str]) -> str:
         + s("M52,109 C54,100 58,92 68,86")  # deltoid split
         + s("M66,117 L73,120 M67,124 L75,126 M69,131 L77,132", LINE, 0.8)  # serratus
         + s("M83,118 C81,130 82,143 87,154", LINE, 0.8)  # oblique edge
-        + s("M48,112 C46,124 46,136 48,144", LINE, 0.6)  # bicep edge
-        + s("M44,152 C42,164 42,176 43,188", LINE, 0.6)  # forearm
-        + s("M37,200 C41,203 47,203 51,200 M38,194 C42,196 47,196 51,194", LINE, 0.6)  # knuckles
         + s("M93,60 C94,68 96,74 100,78", LINE, 0.7)  # neck
+        + s("M56,92 L60,100 M58,89 L63,97", LINE, 0.5)  # deltoid striations
+        + s("M84,121 L90,122 M83,131 L90,132 M84,141 L90,142", LINE, 0.6)
         + s("M86,176 C84,186 84,192 86,200 M82,242 C83,252 82,260 80,268 M90,212 C89,224 88,234 88,244", PANTS_LINE, 0.8)
-        # blue rim light along the silhouette
-        + s("M41,104 C37,118 36,134 38,147 C32,160 32,176 36,191", "#8fdcff", 1.2, RIM_LIGHT)
         + s("M64,80 C52,80 42,89 41,104", "#8fdcff", 1.2, RIM_LIGHT)
         + s("M68,190 C67,220 69,246 71,262 C73,280 75,296 76,300", "#5aa8ff", 1.0, 'opacity="0.6" filter="url(#rim)"')
     )
+    left_arm_lines = (
+        s("M48,112 C46,124 46,136 48,144", LINE, 0.6)  # bicep edge
+        + s("M44,152 C42,164 42,176 43,188", LINE, 0.6)  # forearm
+        + s("M46,158 C45,168 45,176 46,184", "#8a76a0", 0.5)  # vein
+        + s("M37,200 C41,203 47,203 51,200 M38,194 C42,196 47,196 51,194", LINE, 0.6)  # knuckles
+        + s("M41,104 C37,118 36,134 38,147 C32,160 32,176 36,191", "#8fdcff", 1.2, RIM_LIGHT)
+    )
     centre = s("M100,86 L100,154", LINE, 0.9)
     return (
-        p(NECK, SKIN) + p("M100.6,54 L90,54 L90,62 C94,66 98,68 100.6,68 Z", SKIN_SHADE)
+        arms()
+        + raised_arm()
+        + p(NECK, SKIN) + p("M100.6,54 L90,54 L90,62 C94,66 98,68 100.6,68 Z", SKIN_SHADE)
         + mirror(left)
         + pants
         + "".join(highlights)
         + lines
+        + left_arm_lines
+        + raised_arm_lines()
         + centre
         + s("M76,155 L124,155", PANTS_LINE, 0.8)
     )
@@ -318,10 +373,9 @@ def back_body(highlights: list[str]) -> str:
 FACE = "M100.6,26 C93,26 88,30 88,38 L89,50 L95,61 L100.6,65 Z"
 
 HAIR_FRONT = (
-    "M81,50 L75,40 L79,36 L73,26 L82,25 L79,14 L88,18 L89,7 L97,13 "
-    "L103,3 L106,12 L114,6 L115,16 L124,13 L120,24 L128,27 L121,34 L126,44 "
-    "L119,41 L118,54 L112,40 L109,55 L104,39 L100,51 L96,39 L91,55 L88,40 "
-    "L83,54 L84,42 Z"
+    "M80,52 L76,42 L72,34 L80,32 L76,22 L86,22 L86,13 L95,16 L100,8 L106,15 "
+    "L114,10 L115,19 L124,18 L120,27 L128,32 L121,37 L124,48 L118,46 L116,57 "
+    "L112,44 L108,55 L105,42 L99,54 L97,42 L92,57 L90,44 L85,55 L84,44 Z"
 )
 HAIR_BACK = (
     "M80,48 L74,38 L79,34 L74,24 L83,24 L80,13 L89,17 L90,6 L98,12 "
@@ -340,8 +394,14 @@ def head_front() -> str:
             + p("M91,46.5 L98.5,45 L97.5,48 L92.5,48.6 Z", "#a8ecff", 'filter="url(#glow)"')
             + s("M90,44.6 L98.6,42.6", "#120e1c", 1.2)  # brow-line / upper lid
         )
+        # hair casts a deep shadow over the upper face
+        + p("M87,34 L113,34 L113,53 C106,55 94,55 87,53 Z", "url(#faceShadow)")
+        + mirror(p("M91.5,46.8 L98,45.6 L97.2,47.8 L93,48.3 Z", "#d4f6ff", 'filter="url(#glow)"'))
         + s("M100,48 L99,55 L101,55.6", LINE, 0.6)  # nose
-        + s("M95,59.6 C98,60.8 102,60.6 106.5,58.4", "#3a2a40", 0.8)  # smirk
+        # wide confident grin with teeth
+        + p("M94,58.6 C98,61.6 103,61.4 107.5,57.6 C104,59 98,59.4 94,58.6 Z", "#f4efe8")
+        + s("M93.5,58.4 C98,61.8 103,61.6 108,57.4", "#2a1a30", 0.8)
+        + s("M94.5,58.6 C99,59.4 104,59 107.5,57.6", "#2a1a30", 0.4)
         + p(HAIR_FRONT, "url(#hairGrad)")
         + s("M90,14 C93,22 93,30 91,38 M106,10 C107,18 106,26 104,34 M117,18 C116,26 114,32 112,38", "#4a63b8", 0.8, 'opacity="0.75"')
     )
@@ -365,8 +425,8 @@ FRONT, BACK = "front", "back"
 COVERS: dict[str, tuple[str, list[str], str]] = {
     "chest": (FRONT, [mirror(hl(HL_CHEST))], ""),
     "shoulders": (FRONT, [mirror(hl(HL_SHOULDER))], ""),
-    "biceps": (FRONT, [mirror(hl(HL_BICEPS))], ""),
-    "forearms": (FRONT, [mirror(hl(HL_FOREARM))], ""),
+    "biceps": (FRONT, [hl(HL_BICEPS) + hl(HL_R_BICEPS)], ""),
+    "forearms": (FRONT, [hl(HL_FOREARM) + hl(HL_R_FOREARM)], ""),
     "core": (FRONT, [mirror(hl(HL_ABS) + hl(HL_OBLIQUE))], ""),
     "quadriceps": (FRONT, [mirror(hl(HL_QUAD))], ""),
     "back": (BACK, [mirror(hl(HL_TRAP) + hl(HL_LAT))], ""),
@@ -378,9 +438,10 @@ COVERS: dict[str, tuple[str, list[str], str]] = {
         FRONT,
         [
             mirror(
-                hl(HL_CHEST) + hl(HL_SHOULDER) + hl(HL_BICEPS) + hl(HL_FOREARM)
+                hl(HL_CHEST) + hl(HL_SHOULDER)
                 + hl(HL_ABS) + hl(HL_OBLIQUE) + hl(HL_QUAD) + hl(HL_SHIN)
-            )
+            ),
+            hl(HL_BICEPS) + hl(HL_FOREARM) + hl(HL_R_BICEPS) + hl(HL_R_FOREARM),
         ],
         "",
     ),
@@ -392,8 +453,8 @@ COVERS: dict[str, tuple[str, list[str], str]] = {
         f'<path d="M108,96 C108,90 116,89 117,95 C118,89 126,90 126,96 '
         f'C126,103 117,108 117,111 C117,108 108,103 108,96 Z" fill="url(#{HIGHLIGHT_ID})"/>'
         "</g>"
-        + bolt("60,150 70,146 76,152 86,146", 0.8)
-        + bolt("140,150 130,146 124,152 114,146", 0.8),
+        + bolt("M60,150 L70,146 L76,152 L86,146", 0.8)
+        + bolt("M140,150 L130,146 L124,152 L114,146", 0.8),
     ),
 }
 
